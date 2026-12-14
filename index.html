@@ -426,8 +426,9 @@
         .sync-chip { position: absolute; top: 6px; right: 6px; z-index: 6; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 800; display: none; align-items: center; background: rgba(19,17,28,.78); color: #B6F0C8; }
         .sync-chip.show { display: flex; }
         .sync-chip.off { background: #FBBF24; color: #13111C; }
-        .seat-cam-btn { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 7; display: none; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 18px; background: #F6F1FC; color: #13111C; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+        .seat-cam-btn { position: absolute; left: 50%; top: 126px; transform: translateX(-50%); z-index: 7; display: none; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; background: #F6F1FC; color: #13111C; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; }
         body.cam-is-off .seat-wrap.is-you .seat-cam-btn { display: flex; }
+        body.cam-is-off .seat-wrap.is-you .seat-status { display: none; }
         .seat-free { position: absolute; left: 2px; right: 2px; top: 0; height: 120px; z-index: 2; border-radius: 16px; border: 1.5px dashed #6B5A8A; background: rgba(28,25,41,.6); color: #E9D5FF; font-size: 13px; font-weight: 700; cursor: pointer; }
         .seat-free:hover { background: rgba(244,114,182,.12); }
         .seat-wrap.empty .seat-back, .seat-wrap.empty .seat-cushion { background: #4A2347; }
@@ -469,6 +470,7 @@
             .seat-wrap .seat-back, .seat-wrap .seat-back::after { top: 60px; }
             .seat-wrap .seat-status { top: 112px; }
             .seat-wrap .seat-arm { top: 98px; }
+            .seat-cam-btn { top: 110px; }
             .stage-bubble { font-size: 13px; max-width: 240px; }
         }
         @media (max-width: 640px) {
@@ -478,6 +480,8 @@
             .seat-wrap .seat-status { top: 90px; left: 16px; right: 16px; }
             .seat-wrap .seat-arm { top: 80px; width: 14px; }
             .seat-wrap .seat-arm::after { display: none; }
+            .seat-cam-btn { top: 88px; height: 28px; padding: 0 10px; }
+            .seat-cam-btn span { display: none; }
             .seat-wrap .seat-plate { display: none; }
             #stage-chat-overlay { left: 8px; bottom: 8px; }
         }
@@ -1066,7 +1070,7 @@
     <main class="flex-1 flex flex-col lg:flex-row gap-3.5 p-3 sm:p-4 overflow-hidden min-h-0 relative">
 
         <!-- ========== LEFT COLUMN: MAIN VIDEO STAGE & SOCIAL DOCK ========== -->
-        <section id="main-stage-column" class="w-full lg:w-3/4 flex flex-col gap-3 min-h-0 flex-1 transition-all duration-300">
+        <section id="main-stage-column" class="w-full lg:w-auto lg:min-w-0 flex flex-col gap-3 min-h-0 flex-1 transition-all duration-300">
 
             <!-- Main Video Stage Container -->
             <div id="stage-container" class="relative flex-1 rounded-3xl bg-black border border-cozy-border overflow-hidden shadow-2xl flex items-center justify-center min-h-[240px]">
@@ -1321,7 +1325,7 @@
         </section>
 
         <!-- ========== RIGHT COLUMN / SLIDE-OUT DRAWER: CAMERAS & LIVE CHAT ========== -->
-        <aside id="sidebar-column" class="w-full lg:w-1/4 flex flex-col gap-3 min-h-0 h-[360px] lg:h-auto shrink-0 transition-transform duration-300 z-40 overflow-y-auto">
+        <aside id="sidebar-column" class="w-full lg:w-[330px] flex flex-col gap-3 min-h-0 h-[360px] lg:h-auto shrink-0 transition-transform duration-300 z-40 overflow-y-auto">
 
             <!-- What you hear -->
             <div id="card-hear" class="glass-card rounded-3xl p-4 border border-cozy-border flex flex-col gap-3 shrink-0">
@@ -3325,8 +3329,8 @@
             } else {
                 document.body.classList.remove('immersive-fullscreen', 'fs-top-zone', 'cursor-hidden');
                 if (state.drawerOpen) {
-                    dom.mainStageColumn.className = 'w-full lg:w-3/4 flex flex-col gap-3 min-h-0 flex-1 transition-all duration-300';
-                    dom.sidebarColumn.className = 'w-full lg:w-1/4 flex flex-col gap-3 min-h-0 h-[360px] lg:h-auto shrink-0 transition-all duration-300 z-30 overflow-y-auto';
+                    dom.mainStageColumn.className = 'w-full lg:w-auto lg:min-w-0 flex flex-col gap-3 min-h-0 flex-1 transition-all duration-300';
+                    dom.sidebarColumn.className = 'w-full lg:w-[330px] flex flex-col gap-3 min-h-0 h-[360px] lg:h-auto shrink-0 transition-all duration-300 z-30 overflow-y-auto';
                 } else {
                     dom.mainStageColumn.className = 'w-full flex flex-col gap-3 min-h-0 flex-1 transition-all duration-300';
                     dom.sidebarColumn.className = 'hidden';
@@ -3987,9 +3991,10 @@
                     const camBtn = document.createElement('button');
                     camBtn.type = 'button';
                     camBtn.className = 'seat-cam-btn';
+                    camBtn.setAttribute('aria-label', 'Turn camera on');
                     camBtn.innerHTML = '<i data-lucide="video" class="w-3.5 h-3.5"></i><span>Turn camera on</span>';
                     camBtn.addEventListener('click', () => { if (dom.btnToggleCam) dom.btnToggleCam.click(); });
-                    tile.appendChild(camBtn);
+                    seat.appendChild(camBtn);
                     safeCreateIcons({ nodes: [camBtn] });
                 } else {
                     const chip = document.createElement('span');
