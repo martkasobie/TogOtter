@@ -484,6 +484,16 @@
         #stage-overlay-controls #platform-switch-bar button { height: 28px; }
         /* movie volume lives in the Sound pop-over */
         #stage-volume-wrap { display: none !important; }
+        /* small hint on the movie: where the movie controls are */
+        #stage-controls-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 29; display: none; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(19,17,28,.72); color: #E9D5FF; font-size: 12px; font-weight: 700; pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity .25s ease; }
+        #stage-container:has(#stage-overlay-controls:not(.hidden)) #stage-controls-hint { display: flex; }
+        #stage-container.zone-hover:not(.zone-bottom-active) #stage-controls-hint { opacity: 1; }
+        /* medium screens: smaller reaction stickers so the whole strip fits */
+        @media (max-width: 1279px) {
+            body:not(.immersive-fullscreen) #bottom-dock { gap: 6px; overflow-x: auto; scrollbar-width: none; }
+            body:not(.immersive-fullscreen) #bottom-dock .reaction-btn { width: 32px; height: 32px; }
+            body:not(.immersive-fullscreen) #bottom-dock .reaction-btn img { width: 28px; height: 28px; }
+        }
         /* ==================== RIGHT COLUMN CARDS ==================== */
         .tool-btn { height: 58px; border-radius: 14px; background: #252136; color: #F6F1FC; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: background-color .15s ease; }
         .tool-btn:hover { background: #352F4B; }
@@ -1178,6 +1188,7 @@
                 </button>
 
                 <!-- ==================== BOTTOM HOVER ZONE: DEDICATED MOVIE PLAYBACK & STREAM CONTROLS ==================== -->
+                <div id="stage-controls-hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>Move to the bottom for movie controls</div>
                 <div id="stage-overlay-controls" class="hidden absolute bottom-4 left-4 right-12 z-30 flex-col gap-2.5 px-4 py-3 rounded-2xl bg-black/85 backdrop-blur-xl border border-white/15 shadow-2xl">
 
                     <!-- Platform Switch Bar (only for the person sharing): change Netflix / Disney+ / Max / Prime without stopping the stream -->
@@ -1649,6 +1660,7 @@
             vodSyncBadge: document.getElementById('vod-sync-badge'),
             btnUnmuteStage: document.getElementById('btn-unmute-stage'),
             btnStageLaser: document.getElementById('btn-stage-laser'),
+            bottomDock: document.getElementById('bottom-dock'),
             btnStagePip: document.getElementById('btn-stage-pip'),
             stageOverlayControls: document.getElementById('stage-overlay-controls'),
             stageSeekbarRow: document.getElementById('stage-seekbar-row'),
@@ -3025,7 +3037,7 @@
 
         function clearHoverZones() {
             if (dom.stageContainer) {
-                dom.stageContainer.classList.remove('zone-top-active', 'zone-bottom-active');
+                dom.stageContainer.classList.remove('zone-top-active', 'zone-bottom-active', 'zone-hover');
             }
             document.body.classList.remove('fs-top-zone');
         }
@@ -3041,7 +3053,14 @@
                 clientY <= rect.bottom
             );
 
-            if (!insideStage && !state.isImmersiveFullscreen) {
+            // the controls strip right under the movie counts as "the bottom of the movie" too
+            let overDock = false;
+            if (!insideStage && !state.isImmersiveFullscreen && dom.bottomDock) {
+                const d = dom.bottomDock.getBoundingClientRect();
+                overDock = clientX >= d.left && clientX <= d.right && clientY >= d.top - 12 && clientY <= d.bottom;
+            }
+            dom.stageContainer.classList.toggle('zone-hover', insideStage || overDock);
+            if (!insideStage && !overDock && !state.isImmersiveFullscreen) {
                 clearHoverZones();
                 return;
             }
@@ -3059,7 +3078,7 @@
             const isTopZone = relY >= 0 && relY <= Math.min(100, height * 0.18);
 
             // Bottom Zone: reveals the Movie Playback Bar (Start/Stop, Seekbar, Volume, Language/CC, Watch Hub)
-            const isBottomZone = !overChat && relY >= height - Math.min(130, height * 0.24) && relY <= height;
+            const isBottomZone = overDock || (!overChat && relY >= height - Math.min(200, height * 0.36) && relY <= height);
 
             dom.stageContainer.classList.toggle('zone-top-active', isTopZone);
             dom.stageContainer.classList.toggle('zone-bottom-active', isBottomZone || state.isStagePaused);
