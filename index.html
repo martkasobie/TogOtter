@@ -439,7 +439,8 @@
         .dock-btn { height: 40px; min-width: 40px; padding: 0 10px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #252136; border: 1px solid #352F4B; color: #F6F1FC; font-size: 12px; font-weight: 600; cursor: pointer; transition: background-color .15s ease; white-space: nowrap; }
         .dock-btn:hover { background: #352F4B; }
         .dock-btn[aria-expanded="true"] { background: #F472B6; color: #13111C; border-color: #F472B6; }
-        #bottom-dock .reaction-btn { width: 32px; height: 32px; border-radius: 10px; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .1s ease, background-color .15s ease; }
+        #bottom-dock .reaction-btn img { width: 34px; height: 34px; object-fit: contain; display: block; pointer-events: none; }
+        #bottom-dock .reaction-btn { width: 38px; height: 38px; border-radius: 10px; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .1s ease, background-color .15s ease; }
         #bottom-dock .reaction-btn:hover { background: #252136; }
         #bottom-dock .reaction-btn:active { transform: scale(1.25); }
         #bottom-dock .emoji-bar { background: rgba(19,17,28,.8); border: 1px solid #352F4B; border-radius: 12px; padding: 4px; gap: 2px; }
@@ -448,7 +449,8 @@
         body:not(.immersive-fullscreen) #bottom-dock .dock-btn { height: 36px; min-width: 36px; border-radius: 11px; }
         body:not(.immersive-fullscreen) #bottom-dock #btn-open-devices { height: 36px; }
         body:not(.immersive-fullscreen) #bottom-dock .emoji-bar { padding: 2px; }
-        body:not(.immersive-fullscreen) #bottom-dock .reaction-btn { width: 30px; height: 30px; }
+        body:not(.immersive-fullscreen) #bottom-dock .reaction-btn { width: 36px; height: 36px; }
+        body:not(.immersive-fullscreen) #bottom-dock .reaction-btn img { width: 32px; height: 32px; }
         /* medium screens: icons only so the whole bar fits */
         @media (max-width: 1279px) {
             body:not(.immersive-fullscreen) #bottom-dock .dock-btn > span { display: none; }
@@ -498,6 +500,10 @@
         .vote-bar > i { display: block; height: 6px; border-radius: 3px; background: #7A7096; }
         .vote-row.lead .vote-bar > i { background: #F472B6; }
         .vote-btn { height: 32px; padding: 0 10px; border-radius: 10px; font-size: 12px; font-weight: 800; flex-shrink: 0; cursor: pointer; border: 1px solid #4A4166; color: #F6F1FC; background: transparent; }
+        #vote-list { max-height: 226px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+        .vote-row { position: relative; }
+        .vote-del { width: 22px; height: 22px; flex-shrink: 0; align-self: flex-start; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #B8AECF; cursor: pointer; }
+        .vote-del:hover { background: #352F4B; color: #F6F1FC; }
         .vote-btn[aria-pressed="true"] { background: #F472B6; border-color: #F472B6; color: #13111C; }
         /* ==================== CHAT OVER THE MOVIE & STICKERS ==================== */
         .stage-bubble { max-width: 320px; padding: 7px 12px; border-radius: 14px; background: rgba(19,17,28,.8); color: #F6F1FC; font-size: 14px; line-height: 1.35; transition: opacity .6s ease; display: flex; align-items: center; gap: 8px; }
@@ -1335,12 +1341,12 @@
                 </div>
 
                 <div class="emoji-bar dock-group">
-                    <button type="button" data-emoji="💖" class="reaction-btn" title="Heart">💖</button>
-                    <button type="button" data-emoji="😂" class="reaction-btn" title="Laugh">😂</button>
-                    <button type="button" data-emoji="😱" class="reaction-btn" title="Shocked">😱</button>
-                    <button type="button" data-emoji="🍿" class="reaction-btn" title="Popcorn">🍿</button>
-                    <button type="button" data-emoji="🔥" class="reaction-btn" title="Fire">🔥</button>
-                    <button type="button" data-emoji="🥺" class="reaction-btn" title="Touched">🥺</button>
+                    <button type="button" data-react="sleepy" class="reaction-btn" title="Zzz…" aria-label="React: Zzz…"><img src="stickers/sleepy.webp" alt="" width="34" height="34" decoding="async"></button>
+                    <button type="button" data-react="nope" class="reaction-btn" title="Not OK" aria-label="React: Not OK"><img src="stickers/nope.webp" alt="" width="34" height="34" decoding="async"></button>
+                    <button type="button" data-react="tissues" class="reaction-btn" title="So sad" aria-label="React: So sad"><img src="stickers/tissues.webp" alt="" width="34" height="34" decoding="async"></button>
+                    <button type="button" data-react="action" class="reaction-btn" title="Action!" aria-label="React: Action!"><img src="stickers/action.webp" alt="" width="34" height="34" decoding="async"></button>
+                    <button type="button" data-react="popcorn-pile" class="reaction-btn" title="Popcorn heaven" aria-label="React: Popcorn heaven"><img src="stickers/popcorn-pile.webp" alt="" width="34" height="34" decoding="async"></button>
+                    <button type="button" data-react="the-end" class="reaction-btn" title="The End" aria-label="React: The End"><img src="stickers/the-end.webp" alt="" width="34" height="34" decoding="async"></button>
                 </div>
 
                 <div class="dock-group">
@@ -5339,6 +5345,12 @@
                     if (typeof data.id === 'string') applyVoteCast(data.id, fromPeerId);
                     break;
                 }
+                case 'vote-remove': {
+                    const item = typeof data.id === 'string' && state.votes.find(v => v.id === data.id);
+                    // only the person who suggested it, or the host, can take a suggestion away
+                    if (item && (fromPeerId === item.byPeer || fromPeerId === state.roomId)) removeVoteItem(item.id);
+                    break;
+                }
                 case 'vote-clear': {
                     state.votes = [];
                     renderVotes();
@@ -5376,7 +5388,8 @@
                     break;
                 }
                 case 'reaction': {
-                    spawnFloatingReaction(data.emoji, data.sender);
+                    if (typeof data.react === 'string' && REACTIONS[data.react]) spawnFloatingImage(`stickers/${data.react}.webp`, REACTIONS[data.react], data.sender);
+                    else if (typeof data.emoji === 'string' && data.emoji.length <= 8) spawnFloatingReaction(data.emoji, data.sender);
                     break;
                 }
             }
@@ -5494,6 +5507,19 @@
 
         function otterImgHtml(mood, size, lazy) {
             return `<img class="otter-img" src="${otterDataUrl(mood)}" width="${size}" height="${size}"${lazy ? ' loading="lazy"' : ''} decoding="async" alt="Otter sticker: ${escapeHtml(otterLabel(mood))}">`;
+        }
+
+        // reaction bar under the movie: six otter stickers that only fly over the movie (not posted in the chat)
+        const REACTIONS = { 'sleepy': 'Zzz…', 'nope': 'Not OK', 'tissues': 'So sad', 'action': 'Action!', 'popcorn-pile': 'Popcorn heaven', 'the-end': 'The End' };
+
+        function spawnFloatingImage(src, label, senderName) {
+            if (!dom.reactionsOverlay) return;
+            const el = document.createElement('div');
+            el.className = 'floating-reaction flex flex-col items-center';
+            el.style.left = `${Math.floor(Math.random() * 63) + 14}%`;
+            el.innerHTML = `<img class="otter-img" src="${src}" width="168" height="168" decoding="async" alt="${escapeHtml(label)}"><span class="mt-0.5 px-2 py-0.5 rounded-full bg-black/65 text-xs text-white font-semibold">${escapeHtml(senderName || '')}</span>`;
+            dom.reactionsOverlay.appendChild(el);
+            setTimeout(() => el.remove(), 2600);
         }
 
         function spawnFloatingSticker(mood, senderName) {
@@ -5737,7 +5763,8 @@
             if (!id || !title) return null;
             const url = typeof raw.url === 'string' && /^https?:\/\//i.test(raw.url) && raw.url.length <= 500 ? raw.url : null;
             const voters = Array.isArray(raw.voters) ? raw.voters.filter(v => typeof v === 'string' && v.length <= 64).slice(0, 50) : [];
-            return { id, title, url, by: String(raw.by || 'Someone').slice(0, 40), voters };
+            const byPeer = typeof raw.byPeer === 'string' && raw.byPeer.length <= 64 ? raw.byPeer : null;
+            return { id, title, url, by: String(raw.by || 'Someone').slice(0, 40), byPeer, voters };
         }
 
         function parseSuggestion(raw) {
@@ -5766,6 +5793,15 @@
             state.votes.forEach(v => { v.voters = v.voters.filter(x => x !== voter); });
             if (!had) target.voters.push(voter);
             renderVotes();
+        }
+
+        function removeVoteItem(id) {
+            state.votes = state.votes.filter(v => v.id !== id);
+            renderVotes();
+        }
+
+        function canRemoveVote(v) {
+            return !!state.myPeerId && (v.byPeer === state.myPeerId || state.isHost);
         }
 
         function voterName(peerId) {
@@ -5808,13 +5844,27 @@
                 voteBtn.type = 'button';
                 voteBtn.className = 'vote-btn';
                 voteBtn.setAttribute('aria-pressed', mine ? 'true' : 'false');
-                voteBtn.textContent = mine ? 'Voted' : 'Vote';
+                voteBtn.textContent = mine ? 'Undo' : 'Vote';
+                voteBtn.title = mine ? 'Take your vote back' : 'Vote for this one';
                 voteBtn.addEventListener('click', () => {
                     if (!state.myPeerId) { showToast('Join a room first, then vote.', 'info'); return; }
                     applyVoteCast(v.id, state.myPeerId);
                     broadcastData({ type: 'vote-cast', id: v.id });
                 });
                 actions.appendChild(voteBtn);
+                if (canRemoveVote(v)) {
+                    const del = document.createElement('button');
+                    del.type = 'button';
+                    del.className = 'vote-del';
+                    del.title = 'Remove this suggestion';
+                    del.setAttribute('aria-label', `Remove ${v.title}`);
+                    del.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+                    del.addEventListener('click', () => {
+                        removeVoteItem(v.id);
+                        broadcastData({ type: 'vote-remove', id: v.id });
+                    });
+                    row.appendChild(del);
+                }
                 if (lead && isPlayableUrl(v.url)) {
                     const play = document.createElement('button');
                     play.type = 'button';
@@ -5844,7 +5894,7 @@
             const input = document.getElementById('vote-input');
             if (!input || !input.value.trim()) return;
             const parsed = parseSuggestion(input.value);
-            const item = sanitizeVoteItem({ id: Math.random().toString(36).slice(2, 12), title: parsed.title, url: parsed.url, by: state.username, voters: [] });
+            const item = sanitizeVoteItem({ id: Math.random().toString(36).slice(2, 12), title: parsed.title, url: parsed.url, by: state.username, byPeer: state.myPeerId, voters: [] });
             if (!item) return;
             applyVoteSuggest(item);
             broadcastData({ type: 'vote-suggest', item });
@@ -6368,9 +6418,10 @@
 
         document.querySelectorAll('.reaction-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                const emoji = btn.getAttribute('data-emoji');
-                spawnFloatingReaction(emoji, state.username);
-                broadcastData({ type: 'reaction', emoji, sender: state.username });
+                const react = btn.getAttribute('data-react');
+                if (!REACTIONS[react]) return;
+                spawnFloatingImage(`stickers/${react}.webp`, REACTIONS[react], state.username);
+                broadcastData({ type: 'reaction', react, sender: state.username });
             });
         });
 
