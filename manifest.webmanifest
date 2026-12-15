@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "VeeVee - Watch, Talk, Together",
-  "short_name": "VeeVee",
+  "name": "TogOtter - Watch, Talk, Together",
+  "short_name": "TogOtter",
   "description": "Cozy watch party: watch movies together with friends, with video chat, synced playback and room chat. No sign-up.",
   "lang": "en",
   "start_url": "./",

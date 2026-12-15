@@ -1,4 +1,4 @@
-// VeeVee Watch Party Bridge v5.1 - Isolated Content Script (relay between VeeVee tab and streaming tab)
+// TogOtter Watch Party Bridge v5.1 - Isolated Content Script (relay between TogOtter tab and streaming tab)
 (function () {
     'use strict';
     if (window.__veeveeContentLoaded) return;
@@ -35,7 +35,7 @@
         var data = event.data;
         if (!data || typeof data !== 'object') return;
 
-        // VeeVee tab -> extension
+        // TogOtter tab -> extension
         if (data.type === 'VEEVEE_EXTENSION_PING' && isVeeVeePage()) {
             announce();
         } else if (data.type === 'VEEVEE_EXTENSION_COMMAND' && isVeeVeePage()) {
@@ -63,7 +63,7 @@
                 window.postMessage({ type: 'VEEVEE_MAIN_WORLD_EXEC', cmd: changes.veeveeCommand.newValue }, '*');
             }
 
-            // Telemetry -> VeeVee tab
+            // Telemetry -> TogOtter tab
             if (changes.veeveeTelemetry && changes.veeveeTelemetry.newValue && isVeeVeePage()) {
                 window.postMessage({ type: 'VEEVEE_EXTENSION_TELEMETRY', telemetry: changes.veeveeTelemetry.newValue }, '*');
             }
