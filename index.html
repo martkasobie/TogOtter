@@ -429,8 +429,7 @@
         body.immersive-fullscreen.drawer-open .seat-wrap.empty,
         body.immersive-fullscreen.drawer-open .seat-wrap.is-you { display: none; }
         /* "Open Chat" exists only in Full Screen while the chat is hidden; opening it shows the chat alone */
-        body:not(.immersive-fullscreen) #btn-floating-drawer,
-        body.immersive-fullscreen.drawer-open #btn-floating-drawer { display: none !important; }
+        body:not(.immersive-fullscreen) #btn-floating-drawer { display: none !important; }
         body.immersive-fullscreen #card-tools, body.immersive-fullscreen #card-vote { display: none !important; }
         .fs-only { display: none; }
         body.immersive-fullscreen .fs-only { display: inline-flex; }
@@ -454,6 +453,30 @@
             body:not(.immersive-fullscreen) #bottom-dock { overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
             body:not(.immersive-fullscreen) #bottom-dock::-webkit-scrollbar { display: none; }
         }
+
+        /* ==================== FULL SCREEN: small see-through chat ==================== */
+        body.immersive-fullscreen #sidebar-column { top: auto !important; bottom: 16px !important; right: 16px !important; width: 300px !important; height: min(440px, 58vh); overflow: visible !important; }
+        body.immersive-fullscreen #chat-panel { min-height: 0 !important; height: 100%; background: rgba(19,17,28,.42) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-color: rgba(255,255,255,.12) !important; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+        body.immersive-fullscreen #chat-panel #chat-messages { text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+        body.immersive-fullscreen.drawer-open #btn-floating-drawer { right: calc(300px + 24px) !important; top: auto !important; bottom: calc(min(440px, 58vh) / 2 - 40px + 16px); transform: none !important; }
+        body.immersive-fullscreen.drawer-open #stage-overlay-controls { right: calc(300px + 32px) !important; }
+        body.immersive-fullscreen.drawer-open #seats-row { right: calc(300px + 32px); }
+
+        /* ==================== MOVIE BAR: same look as the top bar ==================== */
+        #stage-overlay-controls { background: rgba(28,25,41,.88) !important; border: 1px solid rgba(255,255,255,.09) !important; border-radius: 18px !important; padding: 8px 10px !important; gap: 6px !important; box-shadow: 0 15px 35px rgba(0,0,0,.6) !important; }
+        #stage-overlay-controls .stage-ctl-row { gap: 8px; }
+        #stage-overlay-controls .stage-ctl-row > div { gap: 6px; }
+        #stage-overlay-controls .stage-ctl-row button, #stage-overlay-controls .stage-ctl-row select {
+            height: 36px; min-width: 36px; padding: 0 10px !important; border-radius: 11px !important;
+            background: #252136 !important; border: 1px solid #352F4B !important; color: #F6F1FC !important;
+            font-size: 12px !important; font-weight: 600 !important; box-shadow: none !important; justify-content: center; }
+        #stage-overlay-controls .stage-ctl-row button:hover, #stage-overlay-controls .stage-ctl-row select:hover { background: #352F4B !important; }
+        #stage-overlay-controls #btn-stage-playpause { background: #F472B6 !important; border-color: #F472B6 !important; color: #13111C !important; font-weight: 800 !important; }
+        #stage-overlay-controls #btn-stage-stop { background: transparent !important; border-color: rgba(251,113,133,.55) !important; color: #FDA4AF !important; }
+        #stage-overlay-controls #btn-stage-stop:hover { background: rgba(251,113,133,.15) !important; }
+        #stage-overlay-controls #platform-switch-bar button { height: 28px; }
+        /* movie volume lives in the Sound pop-over */
+        #stage-volume-wrap { display: none !important; }
         /* ==================== RIGHT COLUMN CARDS ==================== */
         .tool-btn { height: 58px; border-radius: 14px; background: #252136; color: #F6F1FC; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: background-color .15s ease; }
         .tool-btn:hover { background: #352F4B; }
@@ -1380,9 +1403,6 @@
                     </div>
                     <div class="flex items-center gap-1.5">
                         <span class="text-xs text-slate-400">Encrypted P2P</span>
-                        <button type="button" id="btn-close-drawer-inside" onclick="window.veeveeToggleDrawer(false)" class="fs-only p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-cozy-panel transition cursor-pointer" title="Hide chat" aria-label="Hide chat">
-                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                        </button>
                     </div>
                 </div>
 
@@ -3015,12 +3035,18 @@
 
             const relY = clientY - rect.top;
             const height = rect.height || window.innerHeight;
+            // Full Screen with the chat open: pointer over (or typing in) the chat is not "the bottom of the movie"
+            const sb = dom.sidebarColumn;
+            const overChat = state.isImmersiveFullscreen && state.drawerOpen && sb && (() => {
+                const r = sb.getBoundingClientRect();
+                return clientX >= r.left - 12 && clientY >= r.top - 12;
+            })();
 
             // Top Zone: reveals Live Badge & (in Fullscreen) the Social/Hardware Dock (Mic, Cam, Emojis, Laser, PiP, Exit Full)
             const isTopZone = relY >= 0 && relY <= Math.min(100, height * 0.18);
 
             // Bottom Zone: reveals the Movie Playback Bar (Start/Stop, Seekbar, Volume, Language/CC, Watch Hub)
-            const isBottomZone = relY >= height - Math.min(130, height * 0.24) && relY <= height;
+            const isBottomZone = !overChat && relY >= height - Math.min(130, height * 0.24) && relY <= height;
 
             dom.stageContainer.classList.toggle('zone-top-active', isTopZone);
             dom.stageContainer.classList.toggle('zone-bottom-active', isBottomZone || state.isStagePaused);
@@ -6401,9 +6427,10 @@
                         <span class="flex justify-between"><span>Friends' voices</span><span id="label-friends-vol" class="text-slate-400">100%</span></span>
                         <input id="slider-hear-friends" type="range" min="0" max="1" step="0.05" value="1" class="w-full accent-cozy-lavender cursor-pointer">
                     </label>
-                    <div class="flex items-center justify-between gap-3 text-xs text-slate-200">
-                        <span>My subtitles <span class="text-slate-400">(only on my screen)</span></span>
-                        <button type="button" id="btn-hear-subtitles" class="shrink-0 px-3 py-1.5 rounded-xl border border-cozy-border bg-cozy-panel hover:bg-cozy-border text-xs font-semibold text-white cursor-pointer">Choose</button>
+                    <div class="flex flex-col gap-2 pt-3 border-t border-cozy-border text-xs">
+                        <div class="text-slate-200 font-semibold">Subtitles</div>
+                        <p class="text-slate-400 leading-snug">Pick the subtitle language you want. It changes only on your screen, friends keep their own.</p>
+                        <button type="button" id="btn-hear-subtitles" class="w-full h-9 rounded-xl border border-cozy-border bg-cozy-panel hover:bg-cozy-border text-xs font-semibold text-white cursor-pointer flex items-center justify-center gap-1.5"><i data-lucide="subtitles" class="w-4 h-4"></i>Choose subtitles</button>
                     </div>
                 </div>
 </body>
