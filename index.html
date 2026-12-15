@@ -503,6 +503,8 @@
         .stage-bubble { max-width: 320px; padding: 7px 12px; border-radius: 14px; background: rgba(19,17,28,.8); color: #F6F1FC; font-size: 14px; line-height: 1.35; transition: opacity .6s ease; display: flex; align-items: center; gap: 8px; }
         .stage-bubble b { font-weight: 800; }
         .stage-bubble.fading { opacity: 0; }
+        .floating-reaction .otter-img { width: min(168px, 36vw); height: auto; }
+        .stage-bubble .otter-img { width: min(88px, 22vw); height: auto; }
         .otter-img { display: block; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
         .sticker-pick { height: 76px; border-radius: 14px; background: #252136; display: flex; align-items: center; justify-content: center; cursor: pointer; }
         .sticker-pick:hover { background: #352F4B; }
@@ -5499,7 +5501,7 @@
             const el = document.createElement('div');
             el.className = 'floating-reaction flex flex-col items-center';
             el.style.left = `${Math.floor(Math.random() * 63) + 14}%`;
-            el.innerHTML = `${otterImgHtml(mood, 84)}<span class="mt-0.5 px-2 py-0.5 rounded-full bg-black/65 text-xs text-white font-semibold">${escapeHtml(senderName || '')}</span>`;
+            el.innerHTML = `${otterImgHtml(mood, 168)}<span class="mt-0.5 px-2 py-0.5 rounded-full bg-black/65 text-xs text-white font-semibold">${escapeHtml(senderName || '')}</span>`;
             dom.reactionsOverlay.appendChild(el);
             setTimeout(() => el.remove(), 2600);
         }
@@ -5538,7 +5540,7 @@
             const el = document.createElement('div');
             el.className = 'stage-bubble';
             el.innerHTML = `<b style="color: ${safeColor(color)}">${escapeHtml(sender || '')}</b>` +
-                (sticker ? otterImgHtml(sticker, 44) : `<span>${escapeHtml(text || '')}</span>`);
+                (sticker ? otterImgHtml(sticker, 88) : `<span>${escapeHtml(text || '')}</span>`);
             box.appendChild(el);
             while (box.children.length > 3) box.firstElementChild.remove();
             setTimeout(() => el.classList.add('fading'), 7000);
