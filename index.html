@@ -398,27 +398,27 @@
         /* ==================== CINEMA SEATS (each camera sits in a velvet seat) ==================== */
         #seats-row { padding: 2px 0 0; }
         .seats-strip { display: flex; gap: 14px; overflow-x: auto; overflow-y: hidden; padding: 10px 2px 2px; scrollbar-width: thin; }
-        .seat-wrap { position: relative; flex: 0 0 auto; width: 220px; height: 232px; }
-        .seat-wrap .seat-back, .seat-wrap .seat-back::after { position: absolute; left: 12px; right: 12px; top: 96px; bottom: 22px; border-radius: 28px 28px 12px 12px; }
+        .seat-wrap { position: relative; flex: 0 0 auto; width: 176px; height: 196px; }
+        .seat-wrap .seat-back, .seat-wrap .seat-back::after { position: absolute; left: 10px; right: 10px; top: 72px; bottom: 22px; border-radius: 26px 26px 12px 12px; }
         .seat-wrap .seat-back { background: #7A2E6B; box-shadow: inset 0 -10px 0 rgba(0,0,0,.18); }
-        .seat-wrap .seat-back::after { content: ""; left: 0; right: 0; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(0,0,0,.16) 22px 25px); }
+        .seat-wrap .seat-back::after { content: ""; left: 0; right: 0; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, transparent 0 20px, rgba(0,0,0,.16) 20px 23px); }
         .seat-wrap.is-you .seat-back, .seat-wrap.is-you .seat-cushion { background: #93407F; }
-        .seat-wrap .seat-cushion { position: absolute; left: 22px; right: 22px; bottom: 2px; height: 24px; border-radius: 10px 10px 14px 14px; background: #7A2E6B; box-shadow: inset 0 4px 0 rgba(255,255,255,.12); }
-        .seat-wrap .seat-arm { position: absolute; top: 142px; bottom: 0; width: 22px; border-radius: 10px 10px 6px 6px; background: #2A2238; }
-        .seat-wrap .seat-arm::after { content: ""; position: absolute; left: 5px; top: 5px; width: 12px; height: 12px; border-radius: 6px; background: #13111C; box-shadow: inset 0 0 0 2px #4A4166; }
+        .seat-wrap .seat-cushion { position: absolute; left: 20px; right: 20px; bottom: 2px; height: 24px; border-radius: 10px 10px 14px 14px; background: #7A2E6B; box-shadow: inset 0 4px 0 rgba(255,255,255,.12); }
+        .seat-wrap .seat-arm { position: absolute; top: 112px; bottom: 0; width: 20px; border-radius: 10px 10px 6px 6px; background: #2A2238; }
+        .seat-wrap .seat-arm::after { content: ""; position: absolute; left: 4px; top: 5px; width: 12px; height: 12px; border-radius: 6px; background: #13111C; box-shadow: inset 0 0 0 2px #4A4166; }
         .seat-wrap .seat-arm.l { left: 0; } .seat-wrap .seat-arm.r { right: 0; }
-        .seat-wrap .cam-tile { position: absolute !important; left: 2px; right: 2px; top: 0; height: 152px; aspect-ratio: auto !important; border-radius: 18px; z-index: 2; }
-        .seat-wrap .seat-status { position: absolute; left: 28px; right: 28px; top: 160px; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #E9D5FF; white-space: nowrap; overflow: hidden; }
+        .seat-wrap .cam-tile { position: absolute !important; left: 2px; right: 2px; top: 0; height: 120px; aspect-ratio: auto !important; border-radius: 16px; z-index: 2; }
+        .seat-wrap .seat-status { position: absolute; left: 24px; right: 24px; top: 128px; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #E9D5FF; white-space: nowrap; overflow: hidden; }
         .seat-wrap .seat-plate { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 2; height: 18px; padding: 0 8px; border-radius: 9px; background: #E9D5FF; color: #2A1B4A; font-size: 12px; font-weight: 800; display: flex; align-items: center; }
         .seat-wrap .cam-tile.is-speaking { box-shadow: 0 0 0 3px #F472B6; }
         .sync-chip { position: absolute; top: 6px; right: 6px; z-index: 6; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 800; display: none; align-items: center; background: rgba(19,17,28,.78); color: #B6F0C8; }
         .sync-chip.show { display: flex; }
         .sync-chip.off { background: #FBBF24; color: #13111C; }
-        .seat-cam-btn { position: absolute; left: 50%; top: 158px; transform: translateX(-50%); z-index: 7; display: none; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; background: #F6F1FC; color: #13111C; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+        .seat-cam-btn { position: absolute; left: 50%; top: 126px; transform: translateX(-50%); z-index: 7; display: none; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; background: #F6F1FC; color: #13111C; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; }
         body.cam-is-off .seat-wrap.is-you .seat-cam-btn { display: flex; }
         body.cam-is-off .seat-wrap.is-you .seat-status { display: none; }
         body.cam-is-off .seat-wrap.is-you .seat-plate { display: none; }
-        .seat-free { position: absolute; left: 2px; right: 2px; top: 0; height: 152px; z-index: 2; border-radius: 16px; border: 1.5px dashed #6B5A8A; background: rgba(28,25,41,.6); color: #E9D5FF; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .seat-free { position: absolute; left: 2px; right: 2px; top: 0; height: 120px; z-index: 2; border-radius: 16px; border: 1.5px dashed #6B5A8A; background: rgba(28,25,41,.6); color: #E9D5FF; font-size: 13px; font-weight: 700; cursor: pointer; }
         .seat-free:hover { background: rgba(244,114,182,.12); }
         .seat-wrap.empty .seat-back, .seat-wrap.empty .seat-cushion { background: #4A2347; }
         .cam-label { font-size: 12px !important; }
@@ -426,7 +426,14 @@
         body.immersive-fullscreen #room-band { display: contents; }
         body.immersive-fullscreen #seats-row { display: none; }
         body.immersive-fullscreen.drawer-open #seats-row { display: block; position: fixed; left: 16px; right: 320px; bottom: 12px; z-index: 25; }
-        body.immersive-fullscreen.drawer-open .seat-wrap.empty { display: none; }
+        body.immersive-fullscreen.drawer-open .seat-wrap.empty,
+        body.immersive-fullscreen.drawer-open .seat-wrap.is-you { display: none; }
+        /* "Open Chat" exists only in Full Screen while the chat is hidden; opening it shows the chat alone */
+        body:not(.immersive-fullscreen) #btn-floating-drawer,
+        body.immersive-fullscreen.drawer-open #btn-floating-drawer { display: none !important; }
+        body.immersive-fullscreen #card-tools, body.immersive-fullscreen #card-vote { display: none !important; }
+        .fs-only { display: none; }
+        body.immersive-fullscreen .fs-only { display: inline-flex; }
         /* ==================== CONTROLS ==================== */
         #bottom-dock { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; padding: 10px 12px; }
         #bottom-dock .dock-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
@@ -437,21 +444,16 @@
         #bottom-dock .reaction-btn:hover { background: #252136; }
         #bottom-dock .reaction-btn:active { transform: scale(1.25); }
         #bottom-dock .emoji-bar { background: rgba(19,17,28,.8); border: 1px solid #352F4B; border-radius: 12px; padding: 4px; gap: 2px; }
-        /* Next to the seats on a computer: a small square panel, icons only */
-        @media (min-width: 1024px) {
-            body:not(.immersive-fullscreen) #bottom-dock { flex-direction: column; align-items: stretch; justify-content: center; width: 226px; height: 232px; padding: 12px; gap: 10px; margin-top: 12px; }
-            body:not(.immersive-fullscreen) #bottom-dock .dock-group { justify-content: space-between; }
-            body:not(.immersive-fullscreen) #bottom-dock .dock-btn > span { display: none; }
-            body:not(.immersive-fullscreen) #bottom-dock .dock-btn { flex: 1 1 0; padding: 0; }
-            body:not(.immersive-fullscreen) #bottom-dock .dock-group:first-child > div { flex: 1.4 1 0; }
-            body:not(.immersive-fullscreen) #bottom-dock .dock-group:first-child > div .dock-btn { width: 100%; }
-            body:not(.immersive-fullscreen) #bottom-dock .emoji-bar { justify-content: space-between; }
-        }
+        /* One slim bar right under the movie: sound & camera left, reactions in the middle, screen tools right */
+        body:not(.immersive-fullscreen) #bottom-dock { justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 18px; }
+        body:not(.immersive-fullscreen) #bottom-dock .dock-btn { height: 36px; min-width: 36px; border-radius: 11px; }
+        body:not(.immersive-fullscreen) #bottom-dock #btn-open-devices { height: 36px; }
+        body:not(.immersive-fullscreen) #bottom-dock .emoji-bar { padding: 2px; }
+        body:not(.immersive-fullscreen) #bottom-dock .reaction-btn { width: 30px; height: 30px; }
         @media (max-width: 1023px) {
-            body:not(.immersive-fullscreen) #bottom-dock { overflow-x: auto; scrollbar-width: none; }
+            body:not(.immersive-fullscreen) #bottom-dock { overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
             body:not(.immersive-fullscreen) #bottom-dock::-webkit-scrollbar { display: none; }
         }
-        body.immersive-fullscreen #sound-popover { top: calc(100% + 8px); bottom: auto; }
         /* ==================== RIGHT COLUMN CARDS ==================== */
         .tool-btn { height: 58px; border-radius: 14px; background: #252136; color: #F6F1FC; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: background-color .15s ease; }
         .tool-btn:hover { background: #352F4B; }
@@ -479,22 +481,22 @@
         .moment-mark { position: absolute; top: 0; width: 3px; height: 8px; margin-left: -1px; border-radius: 2px; background: #FBBF24; }
         @media (max-width: 1023px) {
             body:not(.immersive-fullscreen) #seats-row .seats-strip { gap: 8px; }
-            .seat-wrap { width: 180px; height: 196px; }
-            .seat-wrap .cam-tile, .seat-wrap .seat-free { height: 124px; }
-            .seat-wrap .seat-back, .seat-wrap .seat-back::after { top: 76px; }
-            .seat-wrap .seat-status { top: 132px; }
-            .seat-wrap .seat-arm { top: 118px; }
-            .seat-cam-btn { top: 130px; }
+            .seat-wrap { width: 150px; height: 176px; }
+            .seat-wrap .cam-tile, .seat-wrap .seat-free { height: 104px; }
+            .seat-wrap .seat-back, .seat-wrap .seat-back::after { top: 60px; }
+            .seat-wrap .seat-status { top: 112px; }
+            .seat-wrap .seat-arm { top: 98px; }
+            .seat-cam-btn { top: 110px; }
             .stage-bubble { font-size: 13px; max-width: 240px; }
         }
         @media (max-width: 640px) {
-            .seat-wrap { width: 136px; height: 160px; }
-            .seat-wrap .cam-tile, .seat-wrap .seat-free { height: 98px; }
-            .seat-wrap .seat-back, .seat-wrap .seat-back::after { top: 56px; left: 7px; right: 7px; }
-            .seat-wrap .seat-status { top: 104px; left: 16px; right: 16px; }
-            .seat-wrap .seat-arm { top: 92px; width: 14px; }
+            .seat-wrap { width: 118px; height: 150px; }
+            .seat-wrap .cam-tile, .seat-wrap .seat-free { height: 84px; }
+            .seat-wrap .seat-back, .seat-wrap .seat-back::after { top: 48px; left: 7px; right: 7px; }
+            .seat-wrap .seat-status { top: 90px; left: 16px; right: 16px; }
+            .seat-wrap .seat-arm { top: 80px; width: 14px; }
             .seat-wrap .seat-arm::after { display: none; }
-            .seat-cam-btn { top: 102px; height: 28px; padding: 0 10px; }
+            .seat-cam-btn { top: 88px; height: 28px; padding: 0 10px; }
             .seat-cam-btn span { display: none; }
             .seat-wrap .seat-plate { display: none; }
             #stage-chat-overlay { left: 8px; bottom: 8px; }
@@ -1278,12 +1280,9 @@
             <!-- ==================== ROW OF CINEMA SEATS + CONTROLS ==================== -->
 
             <!-- ==================== SOCIAL, HARDWARE & ROOM DOCK (In Full Screen mode, sits at TOP of screen on top-edge hover — Zero Duplication with Bottom Video Bar!) ==================== -->
-            <div id="room-band" class="flex flex-col lg:flex-row lg:items-end gap-3 shrink-0">
-            <div id="seats-row" class="min-w-0 lg:flex-1">
-                <div id="cameras-grid" class="seats-strip"></div>
-            </div>
+            <div id="room-band" class="flex flex-col gap-2 shrink-0">
 
-            <!-- ==================== CONTROLS (next to the seats; in Full Screen they slide down from the top edge) ==================== -->
+            <!-- ==================== CONTROLS (slim bar under the movie; in Full Screen they slide down from the top edge) ==================== -->
             <div id="bottom-dock" class="glass-card rounded-3xl relative shrink-0">
                 <div class="dock-group">
                     <div class="flex items-center rounded-xl bg-cozy-panel border border-cozy-border overflow-hidden">
@@ -1330,22 +1329,10 @@
                     </button>
                 </div>
 
-                <!-- Sound: what you hear -->
-                <div id="sound-popover" class="hidden absolute right-0 bottom-[calc(100%+8px)] w-64 p-4 rounded-2xl bg-cozy-card/95 backdrop-blur-xl border border-cozy-border shadow-2xl z-50 flex-col gap-3">
-                    <div class="font-display font-bold text-sm text-white">What you hear</div>
-                    <label class="flex flex-col gap-1.5 text-xs text-slate-300">
-                        <span class="flex justify-between"><span>Movie</span><span id="label-movie-vol" class="text-slate-400">100%</span></span>
-                        <input id="slider-hear-movie" type="range" min="0" max="1" step="0.05" value="1" class="w-full accent-cozy-pink cursor-pointer">
-                    </label>
-                    <label class="flex flex-col gap-1.5 text-xs text-slate-300">
-                        <span class="flex justify-between"><span>Friends' voices</span><span id="label-friends-vol" class="text-slate-400">100%</span></span>
-                        <input id="slider-hear-friends" type="range" min="0" max="1" step="0.05" value="1" class="w-full accent-cozy-lavender cursor-pointer">
-                    </label>
-                    <div class="flex items-center justify-between gap-3 text-xs text-slate-200">
-                        <span>My subtitles <span class="text-slate-400">(only on my screen)</span></span>
-                        <button type="button" id="btn-hear-subtitles" class="shrink-0 px-3 py-1.5 rounded-xl border border-cozy-border bg-cozy-panel hover:bg-cozy-border text-xs font-semibold text-white cursor-pointer">Choose</button>
-                    </div>
-                </div>
+            </div>
+
+            <div id="seats-row" class="min-w-0 lg:flex-1">
+                <div id="cameras-grid" class="seats-strip"></div>
             </div>
             </div>
         </section>
@@ -1359,9 +1346,6 @@
                     <h3 class="font-display font-bold text-sm text-white">Room tools</h3>
                     <div class="flex items-center gap-1.5">
                         <button type="button" id="btn-remote-mode" class="px-3 py-1.5 rounded-xl bg-cozy-panel hover:bg-cozy-border text-xs font-semibold text-white cursor-pointer" title="Who can play, pause and seek the movie">Remote: everyone</button>
-                        <button type="button" id="btn-close-drawer-inside" onclick="window.veeveeToggleDrawer(false)" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-cozy-panel transition cursor-pointer" title="Hide the side panel" aria-label="Hide the side panel">
-                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                        </button>
                     </div>
                 </div>
                 <div class="grid grid-cols-4 gap-1.5">
@@ -1394,7 +1378,12 @@
                         <i data-lucide="message-circle-heart" class="w-4 h-4 text-cozy-lavender"></i>
                         <h3 class="font-display font-bold text-xs uppercase tracking-wider text-slate-200">Room Chat</h3>
                     </div>
-                    <span class="text-xs text-slate-400">Encrypted P2P</span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs text-slate-400">Encrypted P2P</span>
+                        <button type="button" id="btn-close-drawer-inside" onclick="window.veeveeToggleDrawer(false)" class="fs-only p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-cozy-panel transition cursor-pointer" title="Hide chat" aria-label="Hide chat">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <div id="chat-messages" class="flex-1 overflow-y-auto py-3 px-1 space-y-2.5 text-xs select-text">
@@ -3359,6 +3348,7 @@
 
         function toggleDrawer(forceState) {
             state.drawerOpen = typeof forceState === 'boolean' ? forceState : !state.drawerOpen;
+            if (!state.isImmersiveFullscreen) state.drawerOpen = true;   // outside Full Screen the side panel always stays
             updateDrawerAndLayout();
         }
         window.veeveeToggleDrawer = toggleDrawer;
@@ -5854,6 +5844,19 @@
         bindEvent('slider-hear-friends', 'input', (e) => applyFriendsVolume(parseFloat(e.target.value)));
         bindEvent('btn-hear-subtitles', 'click', () => { setSoundPopover(false); openLanguageModal(); });
 
+        function placeSoundPopover() {
+            const pop = document.getElementById('sound-popover');
+            const btn = document.getElementById('btn-sound');
+            if (!pop || !btn || pop.classList.contains('hidden')) return;
+            const r = btn.getBoundingClientRect();
+            const w = pop.offsetWidth, h = pop.offsetHeight;
+            const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+            let top = r.bottom + 8;
+            // only if there is no room below, open above the button
+            if (top + h > window.innerHeight - 8 && r.top - h - 8 > 8) top = r.top - h - 8;
+            pop.style.left = `${left}px`;
+            pop.style.top = `${top}px`;
+        }
         function setSoundPopover(open) {
             const pop = document.getElementById('sound-popover');
             const btn = document.getElementById('btn-sound');
@@ -5861,7 +5864,10 @@
             pop.classList.toggle('hidden', !open);
             pop.classList.toggle('flex', open);
             btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) placeSoundPopover();
         }
+        window.addEventListener('resize', placeSoundPopover);
+        window.addEventListener('scroll', placeSoundPopover, true);
         bindEvent('btn-sound', 'click', (e) => {
             e.stopPropagation();
             const pop = document.getElementById('sound-popover');
@@ -5869,7 +5875,7 @@
         });
         document.addEventListener('click', (e) => {
             const pop = document.getElementById('sound-popover');
-            if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target)) setSoundPopover(false);
+            if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && !(e.target.closest && e.target.closest('#btn-sound'))) setSoundPopover(false);
         });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSoundPopover(false); });
         bindEvent('tool-laser', 'click', () => { if (dom.btnStageLaser) dom.btnStageLaser.click(); refreshCardStates(); });
@@ -6384,5 +6390,21 @@
             if (savedColor) selectColorSwatch(savedColor);
         });
     </script>
+    <!-- Sound: what you hear (opens right under the Sound button) -->
+    <div id="sound-popover" class="hidden fixed w-64 p-4 rounded-2xl bg-cozy-card/95 backdrop-blur-xl border border-cozy-border shadow-2xl z-[70] flex-col gap-3">
+                    <div class="font-display font-bold text-sm text-white">What you hear</div>
+                    <label class="flex flex-col gap-1.5 text-xs text-slate-300">
+                        <span class="flex justify-between"><span>Movie</span><span id="label-movie-vol" class="text-slate-400">100%</span></span>
+                        <input id="slider-hear-movie" type="range" min="0" max="1" step="0.05" value="1" class="w-full accent-cozy-pink cursor-pointer">
+                    </label>
+                    <label class="flex flex-col gap-1.5 text-xs text-slate-300">
+                        <span class="flex justify-between"><span>Friends' voices</span><span id="label-friends-vol" class="text-slate-400">100%</span></span>
+                        <input id="slider-hear-friends" type="range" min="0" max="1" step="0.05" value="1" class="w-full accent-cozy-lavender cursor-pointer">
+                    </label>
+                    <div class="flex items-center justify-between gap-3 text-xs text-slate-200">
+                        <span>My subtitles <span class="text-slate-400">(only on my screen)</span></span>
+                        <button type="button" id="btn-hear-subtitles" class="shrink-0 px-3 py-1.5 rounded-xl border border-cozy-border bg-cozy-panel hover:bg-cozy-border text-xs font-semibold text-white cursor-pointer">Choose</button>
+                    </div>
+                </div>
 </body>
 </html>
