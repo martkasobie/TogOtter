@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>VeeVee ✨ Watch Party Together</title>
+    <title>VeeVee · Watch Party Together</title>
     <meta name="description" content="VeeVee - watch movies together with friends: video chat, synced playback and room chat. No sign-up.">
 
     <!-- PWA: install VeeVee like an app (phones, tablets, computers) -->
@@ -200,9 +200,8 @@
             #stage-seekbar-row { gap: 8px; }
             #stage-seekbar-row > span { width: auto; font-size: 12px; }
             #stage-paused-banner .w-16 { width: 3rem; height: 3rem; }
-            /* dock: centred, emoji row swipeable */
-            #bottom-dock { justify-content: center; padding: 10px; gap: 8px; }
-            #bottom-dock .emoji-bar { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+            /* dock: one row you can swipe */
+            #bottom-dock { justify-content: flex-start; padding: 8px; gap: 8px; }
             /* welcome screen inside the black stage: compact */
             #stage-placeholder { padding: 18px 14px; }
             #stage-placeholder .placeholder-badge { margin-bottom: 10px; transform: scale(0.8); }
@@ -398,47 +397,61 @@
 
         /* ==================== CINEMA SEATS (each camera sits in a velvet seat) ==================== */
         #seats-row { padding: 2px 0 0; }
-        .seats-strip { display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; padding: 10px 2px 2px; scrollbar-width: thin; }
-        .seat-wrap { position: relative; flex: 0 0 auto; width: 176px; height: 196px; }
-        .seat-wrap .seat-back, .seat-wrap .seat-back::after { position: absolute; left: 10px; right: 10px; top: 72px; bottom: 22px; border-radius: 26px 26px 12px 12px; }
+        .seats-strip { display: flex; gap: 14px; overflow-x: auto; overflow-y: hidden; padding: 10px 2px 2px; scrollbar-width: thin; }
+        .seat-wrap { position: relative; flex: 0 0 auto; width: 220px; height: 232px; }
+        .seat-wrap .seat-back, .seat-wrap .seat-back::after { position: absolute; left: 12px; right: 12px; top: 96px; bottom: 22px; border-radius: 28px 28px 12px 12px; }
         .seat-wrap .seat-back { background: #7A2E6B; box-shadow: inset 0 -10px 0 rgba(0,0,0,.18); }
-        .seat-wrap .seat-back::after { content: ""; left: 0; right: 0; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, transparent 0 20px, rgba(0,0,0,.16) 20px 23px); }
+        .seat-wrap .seat-back::after { content: ""; left: 0; right: 0; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(0,0,0,.16) 22px 25px); }
         .seat-wrap.is-you .seat-back, .seat-wrap.is-you .seat-cushion { background: #93407F; }
-        .seat-wrap .seat-cushion { position: absolute; left: 20px; right: 20px; bottom: 2px; height: 24px; border-radius: 10px 10px 14px 14px; background: #7A2E6B; box-shadow: inset 0 4px 0 rgba(255,255,255,.12); }
-        .seat-wrap .seat-arm { position: absolute; top: 112px; bottom: 0; width: 20px; border-radius: 10px 10px 6px 6px; background: #2A2238; }
-        .seat-wrap .seat-arm::after { content: ""; position: absolute; left: 4px; top: 5px; width: 12px; height: 12px; border-radius: 6px; background: #13111C; box-shadow: inset 0 0 0 2px #4A4166; }
+        .seat-wrap .seat-cushion { position: absolute; left: 22px; right: 22px; bottom: 2px; height: 24px; border-radius: 10px 10px 14px 14px; background: #7A2E6B; box-shadow: inset 0 4px 0 rgba(255,255,255,.12); }
+        .seat-wrap .seat-arm { position: absolute; top: 142px; bottom: 0; width: 22px; border-radius: 10px 10px 6px 6px; background: #2A2238; }
+        .seat-wrap .seat-arm::after { content: ""; position: absolute; left: 5px; top: 5px; width: 12px; height: 12px; border-radius: 6px; background: #13111C; box-shadow: inset 0 0 0 2px #4A4166; }
         .seat-wrap .seat-arm.l { left: 0; } .seat-wrap .seat-arm.r { right: 0; }
-        .seat-wrap .cam-tile { position: absolute !important; left: 2px; right: 2px; top: 0; height: 120px; aspect-ratio: auto !important; border-radius: 16px; z-index: 2; }
-        .seat-wrap .seat-status { position: absolute; left: 24px; right: 24px; top: 128px; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #E9D5FF; white-space: nowrap; overflow: hidden; }
-        .seat-wrap .seat-status .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
-        .seat-wrap .seat-status .bars i { width: 3px; height: 4px; border-radius: 2px; background: #B8AECF; }
-        .seat-wrap .cam-tile.is-speaking ~ .seat-status .bars i { background: #34D399; animation: vvBars .6s ease-in-out infinite alternate; }
-        .seat-wrap .cam-tile.is-speaking ~ .seat-status .bars i:nth-child(2) { animation-delay: .15s; }
-        .seat-wrap .cam-tile.is-speaking ~ .seat-status .bars i:nth-child(3) { animation-delay: .3s; }
-        @keyframes vvBars { from { height: 3px; } to { height: 12px; } }
-        .seat-wrap .seat-status .st-talk, .seat-wrap .seat-status .st-muted { display: none; }
-        .seat-wrap .cam-tile.is-speaking ~ .seat-status .st-talk { display: inline; }
-        .seat-wrap .cam-tile.is-speaking ~ .seat-status .st-quiet { display: none; }
-        .seat-wrap .cam-tile.is-muted ~ .seat-status .st-muted { display: inline; }
-        .seat-wrap .cam-tile.is-muted ~ .seat-status .st-quiet { display: none; }
+        .seat-wrap .cam-tile { position: absolute !important; left: 2px; right: 2px; top: 0; height: 152px; aspect-ratio: auto !important; border-radius: 18px; z-index: 2; }
+        .seat-wrap .seat-status { position: absolute; left: 28px; right: 28px; top: 160px; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #E9D5FF; white-space: nowrap; overflow: hidden; }
         .seat-wrap .seat-plate { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 2; height: 18px; padding: 0 8px; border-radius: 9px; background: #E9D5FF; color: #2A1B4A; font-size: 12px; font-weight: 800; display: flex; align-items: center; }
         .seat-wrap .cam-tile.is-speaking { box-shadow: 0 0 0 3px #F472B6; }
         .sync-chip { position: absolute; top: 6px; right: 6px; z-index: 6; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 800; display: none; align-items: center; background: rgba(19,17,28,.78); color: #B6F0C8; }
         .sync-chip.show { display: flex; }
         .sync-chip.off { background: #FBBF24; color: #13111C; }
-        .seat-cam-btn { position: absolute; left: 50%; top: 126px; transform: translateX(-50%); z-index: 7; display: none; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; background: #F6F1FC; color: #13111C; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+        .seat-cam-btn { position: absolute; left: 50%; top: 158px; transform: translateX(-50%); z-index: 7; display: none; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; background: #F6F1FC; color: #13111C; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; }
         body.cam-is-off .seat-wrap.is-you .seat-cam-btn { display: flex; }
         body.cam-is-off .seat-wrap.is-you .seat-status { display: none; }
         body.cam-is-off .seat-wrap.is-you .seat-plate { display: none; }
-        .seat-free { position: absolute; left: 2px; right: 2px; top: 0; height: 120px; z-index: 2; border-radius: 16px; border: 1.5px dashed #6B5A8A; background: rgba(28,25,41,.6); color: #E9D5FF; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .seat-free { position: absolute; left: 2px; right: 2px; top: 0; height: 152px; z-index: 2; border-radius: 16px; border: 1.5px dashed #6B5A8A; background: rgba(28,25,41,.6); color: #E9D5FF; font-size: 13px; font-weight: 700; cursor: pointer; }
         .seat-free:hover { background: rgba(244,114,182,.12); }
         .seat-wrap.empty .seat-back, .seat-wrap.empty .seat-cushion { background: #4A2347; }
         .cam-label { font-size: 12px !important; }
-        /* Full screen: the seats float as a column on the left while the side panel is open */
+        /* Full screen: while the side panel is open, the seats sit in a row along the bottom (under the movie controls) */
+        body.immersive-fullscreen #room-band { display: contents; }
         body.immersive-fullscreen #seats-row { display: none; }
-        body.immersive-fullscreen.drawer-open #seats-row { display: block; position: fixed; left: 12px; top: 12px; bottom: 12px; z-index: 40; overflow-y: auto; }
-        body.immersive-fullscreen.drawer-open .seats-strip { flex-direction: column; overflow: visible; }
+        body.immersive-fullscreen.drawer-open #seats-row { display: block; position: fixed; left: 16px; right: 320px; bottom: 12px; z-index: 25; }
         body.immersive-fullscreen.drawer-open .seat-wrap.empty { display: none; }
+        /* ==================== CONTROLS ==================== */
+        #bottom-dock { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; padding: 10px 12px; }
+        #bottom-dock .dock-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .dock-btn { height: 40px; min-width: 40px; padding: 0 10px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #252136; border: 1px solid #352F4B; color: #F6F1FC; font-size: 12px; font-weight: 600; cursor: pointer; transition: background-color .15s ease; white-space: nowrap; }
+        .dock-btn:hover { background: #352F4B; }
+        .dock-btn[aria-expanded="true"] { background: #F472B6; color: #13111C; border-color: #F472B6; }
+        #bottom-dock .reaction-btn { width: 32px; height: 32px; border-radius: 10px; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .1s ease, background-color .15s ease; }
+        #bottom-dock .reaction-btn:hover { background: #252136; }
+        #bottom-dock .reaction-btn:active { transform: scale(1.25); }
+        #bottom-dock .emoji-bar { background: rgba(19,17,28,.8); border: 1px solid #352F4B; border-radius: 12px; padding: 4px; gap: 2px; }
+        /* Next to the seats on a computer: a small square panel, icons only */
+        @media (min-width: 1024px) {
+            body:not(.immersive-fullscreen) #bottom-dock { flex-direction: column; align-items: stretch; justify-content: center; width: 226px; height: 232px; padding: 12px; gap: 10px; margin-top: 12px; }
+            body:not(.immersive-fullscreen) #bottom-dock .dock-group { justify-content: space-between; }
+            body:not(.immersive-fullscreen) #bottom-dock .dock-btn > span { display: none; }
+            body:not(.immersive-fullscreen) #bottom-dock .dock-btn { flex: 1 1 0; padding: 0; }
+            body:not(.immersive-fullscreen) #bottom-dock .dock-group:first-child > div { flex: 1.4 1 0; }
+            body:not(.immersive-fullscreen) #bottom-dock .dock-group:first-child > div .dock-btn { width: 100%; }
+            body:not(.immersive-fullscreen) #bottom-dock .emoji-bar { justify-content: space-between; }
+        }
+        @media (max-width: 1023px) {
+            body:not(.immersive-fullscreen) #bottom-dock { overflow-x: auto; scrollbar-width: none; }
+            body:not(.immersive-fullscreen) #bottom-dock::-webkit-scrollbar { display: none; }
+        }
+        body.immersive-fullscreen #sound-popover { top: calc(100% + 8px); bottom: auto; }
         /* ==================== RIGHT COLUMN CARDS ==================== */
         .tool-btn { height: 58px; border-radius: 14px; background: #252136; color: #F6F1FC; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: background-color .15s ease; }
         .tool-btn:hover { background: #352F4B; }
@@ -466,22 +479,22 @@
         .moment-mark { position: absolute; top: 0; width: 3px; height: 8px; margin-left: -1px; border-radius: 2px; background: #FBBF24; }
         @media (max-width: 1023px) {
             body:not(.immersive-fullscreen) #seats-row .seats-strip { gap: 8px; }
-            .seat-wrap { width: 150px; height: 176px; }
-            .seat-wrap .cam-tile, .seat-wrap .seat-free { height: 104px; }
-            .seat-wrap .seat-back, .seat-wrap .seat-back::after { top: 60px; }
-            .seat-wrap .seat-status { top: 112px; }
-            .seat-wrap .seat-arm { top: 98px; }
-            .seat-cam-btn { top: 110px; }
+            .seat-wrap { width: 180px; height: 196px; }
+            .seat-wrap .cam-tile, .seat-wrap .seat-free { height: 124px; }
+            .seat-wrap .seat-back, .seat-wrap .seat-back::after { top: 76px; }
+            .seat-wrap .seat-status { top: 132px; }
+            .seat-wrap .seat-arm { top: 118px; }
+            .seat-cam-btn { top: 130px; }
             .stage-bubble { font-size: 13px; max-width: 240px; }
         }
         @media (max-width: 640px) {
-            .seat-wrap { width: 118px; height: 150px; }
-            .seat-wrap .cam-tile, .seat-wrap .seat-free { height: 84px; }
-            .seat-wrap .seat-back, .seat-wrap .seat-back::after { top: 48px; left: 7px; right: 7px; }
-            .seat-wrap .seat-status { top: 90px; left: 16px; right: 16px; }
-            .seat-wrap .seat-arm { top: 80px; width: 14px; }
+            .seat-wrap { width: 136px; height: 160px; }
+            .seat-wrap .cam-tile, .seat-wrap .seat-free { height: 98px; }
+            .seat-wrap .seat-back, .seat-wrap .seat-back::after { top: 56px; left: 7px; right: 7px; }
+            .seat-wrap .seat-status { top: 104px; left: 16px; right: 16px; }
+            .seat-wrap .seat-arm { top: 92px; width: 14px; }
             .seat-wrap .seat-arm::after { display: none; }
-            .seat-cam-btn { top: 88px; height: 28px; padding: 0 10px; }
+            .seat-cam-btn { top: 102px; height: 28px; padding: 0 10px; }
             .seat-cam-btn span { display: none; }
             .seat-wrap .seat-plate { display: none; }
             #stage-chat-overlay { left: 8px; bottom: 8px; }
@@ -560,7 +573,7 @@
             <div class="space-y-3.5">
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 ml-1">
-                        Your Nickname ✨
+                        Your Nickname
                     </label>
                     <div class="relative">
                         <i data-lucide="smile-plus" class="w-4 h-4 text-cozy-lavender absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -639,7 +652,7 @@
                         <div class="flex items-center gap-2">
                             <span class="px-2 py-0.5 rounded-full bg-cozy-mint/20 text-cozy-mint border border-cozy-mint/40 text-xs font-bold uppercase">All-Platform Audio & CC • v5.1</span>
                         </div>
-                        <h3 class="font-display text-xl font-bold text-white mt-1">Install VeeVee Watch Party Bridge v5.1 🧩</h3>
+<h3 class="font-display text-xl font-bold text-white mt-1">Install VeeVee Watch Party Bridge v5.1</h3>
                     </div>
                 </div>
                 <button type="button" id="btn-close-extension-modal" onclick="window.veeveeCloseExtensionModal()" class="p-2 rounded-xl bg-cozy-panel hover:bg-cozy-border text-slate-400 hover:text-white transition cursor-pointer">
@@ -727,7 +740,7 @@
                         <i data-lucide="subtitles" class="w-6 h-6"></i>
                     </div>
                     <div>
-                        <h3 class="font-display text-lg font-bold text-white">Audio Language & Subtitles (CC) 🌍</h3>
+<h3 class="font-display text-lg font-bold text-white">Audio Language & Subtitles (CC)</h3>
                         <p class="text-xs text-slate-400">Works across Netflix, Disney+, HBO Max, Prime Video & Personal .SRT/.VTT</p>
                     </div>
                 </div>
@@ -826,7 +839,7 @@
                     <div class="p-2 rounded-xl bg-cozy-mint/20 text-cozy-mint">
                         <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="font-display text-lg font-bold text-white">Camera & Microphone Settings 🎥</h3>
+<h3 class="font-display text-lg font-bold text-white">Camera & Microphone Settings</h3>
                 </div>
                 <button type="button" id="btn-close-devices-modal" class="p-1.5 rounded-xl bg-cozy-panel hover:bg-cozy-border text-slate-400 hover:text-white transition cursor-pointer">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -865,7 +878,7 @@
                         <i data-lucide="tv-2" class="w-6 h-6"></i>
                     </div>
                     <div>
-                        <h3 class="font-display text-xl font-bold text-white">Choose What to Watch Together 🍿</h3>
+<h3 class="font-display text-xl font-bold text-white">Choose What to Watch Together</h3>
                         <p class="text-xs text-slate-400">Control Start / Stop / Seek / Language & Subtitles directly from VeeVee</p>
                     </div>
                 </div>
@@ -900,7 +913,7 @@
                 </div>
             </div>
 
-            <p class="screen-share-note p-3 rounded-2xl bg-cozy-bg/90 border border-cozy-border text-xs text-slate-300">📱 Netflix / Disney+ / Max / Prime sharing needs a computer with Chrome or Edge. Your friends can still watch it here on their phones.</p>
+<p class="screen-share-note p-3 rounded-2xl bg-cozy-bg/90 border border-cozy-border text-xs text-slate-300">Netflix / Disney+ / Max / Prime sharing needs a computer with Chrome or Edge. Your friends can still watch it here on their phones.</p>
 
             <!-- Section 2: Streaming Service Login & 2-Step Tab Share with Chrome Extension -->
             <div class="needs-screen-share p-4 rounded-2xl bg-cozy-bg/90 border border-cozy-border">
@@ -976,7 +989,7 @@
                     <div class="p-2 rounded-xl bg-cozy-lavender/20 text-cozy-lavender">
                         <i data-lucide="help-circle" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="font-display text-lg font-bold text-white">Watch Party Guide & Troubleshooting 🍿</h3>
+<h3 class="font-display text-lg font-bold text-white">Watch Party Guide & Troubleshooting</h3>
                 </div>
                 <button type="button" id="btn-close-help" class="p-1.5 rounded-xl bg-cozy-panel hover:bg-cozy-border text-slate-400 hover:text-white transition cursor-pointer">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -985,7 +998,7 @@
             <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
                 <div class="p-3 rounded-2xl bg-cozy-bg/80 border border-cozy-border">
                     <p class="font-semibold text-cozy-pink mb-1">1. Clean Top vs Bottom Bars (No Duplicate Buttons!)</p>
-                    <p class="tap-hint text-xs text-slate-400 mb-1">📱 On phones & tablets: <strong>tap the video</strong> to show or hide the controls (tapping does not pause).</p>
+<p class="tap-hint text-xs text-slate-400 mb-1">On phones & tablets: <strong>tap the video</strong> to show or hide the controls (tapping does not pause).</p>
                     <p class="text-xs text-slate-400">Hover near the <strong>bottom edge</strong> of the movie for all playback controls (Start/Pause, Seekbar, Volume, Audio & Subtitles, Watch Hub, Stop Stream). Hover near the <strong>top edge</strong> in Full Screen for Social & Hardware controls (Mic, Cam, Emojis, Laser, PiP, Exit Full).</p>
                 </div>
                 <div class="p-3 rounded-2xl bg-cozy-bg/80 border border-cozy-border">
@@ -998,7 +1011,7 @@
                 </div>
             </div>
             <button type="button" id="btn-got-it-help" class="mt-5 w-full py-2.5 rounded-2xl bg-gradient-to-r from-cozy-pink to-cozy-lavender text-slate-950 font-bold text-xs cursor-pointer">
-                Got it, let's watch! 🍿
+                Got it, let's watch!
             </button>
         </div>
     </div>
@@ -1230,7 +1243,7 @@
                     </div>
 
                     <h2 class="font-display text-xl sm:text-2xl font-bold text-white mb-2">
-                        Ready for a Cozy Movie Night? 🍿
+                        Ready for a Cozy Movie Night?
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-400 mb-6 leading-relaxed">
                         Open the <strong>Netflix / Disney+ / YouTube Hub</strong> to watch <span class="text-red-400 font-semibold">YouTube</span> or <span class="text-cozy-mint font-semibold">MP4 movies</span> directly inside VeeVee, or connect <span class="text-rose-400 font-semibold">Netflix</span>, <span class="text-sky-400 font-semibold">Disney+</span>, <span class="text-indigo-400 font-semibold">Max</span> & <span class="text-cyan-400 font-semibold">Prime Video</span> with synced Start/Stop, Audio Language, and personal Subtitles!
@@ -1253,7 +1266,7 @@
                             <i data-lucide="film" class="w-4 h-4 text-cozy-lavender"></i>
                             <span>Local MP4 File</span>
                         </button>
-                        <p class="screen-share-note w-full text-xs text-slate-400 mt-1">📱 Screen sharing needs a computer (Chrome / Edge). On this device you can join, watch, talk and chat.</p>
+<p class="screen-share-note w-full text-xs text-slate-400 mt-1">Screen sharing needs a computer (Chrome / Edge). On this device you can join, watch, talk and chat.</p>
                         <button type="button" id="btn-hero-demo" class="px-4 py-3 rounded-2xl bg-cozy-panel hover:bg-cozy-border text-slate-200 border border-cozy-border font-semibold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer">
                             <i data-lucide="sparkles" class="w-4 h-4 text-cozy-mint"></i>
                             <span>Demo Stream</span>
@@ -1262,104 +1275,94 @@
                 </div>
             </div>
 
-            <!-- ==================== ROW OF CINEMA SEATS: every camera sits in its own seat ==================== -->
-            <div id="seats-row" class="shrink-0">
+            <!-- ==================== ROW OF CINEMA SEATS + CONTROLS ==================== -->
+
+            <!-- ==================== SOCIAL, HARDWARE & ROOM DOCK (In Full Screen mode, sits at TOP of screen on top-edge hover — Zero Duplication with Bottom Video Bar!) ==================== -->
+            <div id="room-band" class="flex flex-col lg:flex-row lg:items-end gap-3 shrink-0">
+            <div id="seats-row" class="min-w-0 lg:flex-1">
                 <div id="cameras-grid" class="seats-strip"></div>
             </div>
 
-            <!-- ==================== SOCIAL, HARDWARE & ROOM DOCK (In Full Screen mode, sits at TOP of screen on top-edge hover — Zero Duplication with Bottom Video Bar!) ==================== -->
-            <div id="bottom-dock" class="glass-card rounded-3xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
-
-                <!-- Left: Microphone & Camera Hardware Controls -->
-                <div class="flex items-center flex-wrap gap-2">
-                    <div class="flex items-center rounded-2xl bg-cozy-panel border border-cozy-border overflow-hidden">
-                        <button type="button" id="btn-toggle-mic" class="px-3.5 py-2.5 hover:bg-cozy-border text-white flex items-center gap-2 text-xs font-semibold transition cursor-pointer" title="Mute / Unmute Microphone">
+            <!-- ==================== CONTROLS (next to the seats; in Full Screen they slide down from the top edge) ==================== -->
+            <div id="bottom-dock" class="glass-card rounded-3xl relative shrink-0">
+                <div class="dock-group">
+                    <div class="flex items-center rounded-xl bg-cozy-panel border border-cozy-border overflow-hidden">
+                        <button type="button" id="btn-toggle-mic" class="dock-btn !border-0 !rounded-none" title="Mute / Unmute Microphone" aria-label="Microphone">
                             <i data-lucide="mic" class="w-4 h-4 text-cozy-mint"></i>
                             <span class="hidden sm:inline">Mic On</span>
                         </button>
-                        <button type="button" id="btn-open-devices" class="px-2 py-2.5 hover:bg-cozy-border text-slate-400 hover:text-white border-l border-cozy-border transition cursor-pointer" title="Select Camera & Microphone Device">
+                        <button type="button" id="btn-open-devices" class="px-1.5 h-10 hover:bg-cozy-border text-slate-400 hover:text-white border-l border-cozy-border transition cursor-pointer" title="Select Camera & Microphone Device" aria-label="Choose camera and microphone">
                             <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
-
-                    <button type="button" id="btn-toggle-cam" class="px-3.5 py-2.5 rounded-2xl bg-cozy-panel hover:bg-cozy-border text-white border border-cozy-border flex items-center gap-2 text-xs font-semibold transition cursor-pointer" title="Turn Camera On / Off">
+                    <button type="button" id="btn-toggle-cam" class="dock-btn" title="Turn Camera On / Off" aria-label="Camera">
                         <i data-lucide="video" class="w-4 h-4 text-cozy-mint"></i>
                         <span class="hidden sm:inline">Cam On</span>
                     </button>
-                </div>
-
-                <!-- Center: Quick Floating Emoji Reactions -->
-                <div class="emoji-bar flex items-center gap-1.5 bg-cozy-bg/80 px-2.5 py-1.5 rounded-2xl border border-cozy-border">
-                    <button type="button" data-emoji="💖" class="reaction-btn w-8 h-8 rounded-xl hover:bg-cozy-panel active:scale-125 text-base flex items-center justify-center transition cursor-pointer" title="Heart">💖</button>
-                    <button type="button" data-emoji="😂" class="reaction-btn w-8 h-8 rounded-xl hover:bg-cozy-panel active:scale-125 text-base flex items-center justify-center transition cursor-pointer" title="Laugh">😂</button>
-                    <button type="button" data-emoji="😱" class="reaction-btn w-8 h-8 rounded-xl hover:bg-cozy-panel active:scale-125 text-base flex items-center justify-center transition cursor-pointer" title="Shocked">😱</button>
-                    <button type="button" data-emoji="🍿" class="reaction-btn w-8 h-8 rounded-xl hover:bg-cozy-panel active:scale-125 text-base flex items-center justify-center transition cursor-pointer" title="Popcorn">🍿</button>
-                    <button type="button" data-emoji="🔥" class="reaction-btn w-8 h-8 rounded-xl hover:bg-cozy-panel active:scale-125 text-base flex items-center justify-center transition cursor-pointer" title="Fire">🔥</button>
-                    <button type="button" data-emoji="🥺" class="reaction-btn w-8 h-8 rounded-xl hover:bg-cozy-panel active:scale-125 text-base flex items-center justify-center transition cursor-pointer" title="Touched">🥺</button>
-                </div>
-
-                <!-- Right: Social Utilities (Auto-Duck, SFX, Laser Pointer, PiP, Fullscreen Expand) -->
-                <div class="flex items-center gap-2">
-                    <button type="button" id="btn-toggle-autoduck" class="px-3 py-2.5 rounded-2xl bg-cozy-panel hover:bg-cozy-border text-cozy-mint border border-cozy-mint/30 flex items-center gap-1.5 text-xs font-semibold transition cursor-pointer" title="Auto-Ducking: Automatically lowers movie volume when someone speaks">
-                        <i data-lucide="ear" class="w-4 h-4"></i>
-                        <span class="hidden xl:inline">Auto-Duck</span>
+                    <button type="button" id="btn-sound" class="dock-btn" title="Sound: movie and friends' voices" aria-label="Sound" aria-expanded="false" aria-controls="sound-popover">
+                        <i data-lucide="volume-2" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Sound</span>
                     </button>
+                </div>
 
-                    <button type="button" id="btn-toggle-sfx" class="p-2.5 rounded-2xl bg-cozy-panel hover:bg-cozy-border text-cozy-lavender border border-cozy-border transition cursor-pointer" title="Chat Notification Sounds On/Off">
+                <div class="emoji-bar dock-group">
+                    <button type="button" data-emoji="💖" class="reaction-btn" title="Heart">💖</button>
+                    <button type="button" data-emoji="😂" class="reaction-btn" title="Laugh">😂</button>
+                    <button type="button" data-emoji="😱" class="reaction-btn" title="Shocked">😱</button>
+                    <button type="button" data-emoji="🍿" class="reaction-btn" title="Popcorn">🍿</button>
+                    <button type="button" data-emoji="🔥" class="reaction-btn" title="Fire">🔥</button>
+                    <button type="button" data-emoji="🥺" class="reaction-btn" title="Touched">🥺</button>
+                </div>
+
+                <div class="dock-group">
+                    <button type="button" id="btn-toggle-sfx" class="dock-btn text-cozy-lavender" title="Chat Notification Sounds On/Off" aria-label="Notification sounds">
                         <i data-lucide="bell" class="w-4 h-4"></i>
                     </button>
-
-                    <button type="button" id="btn-stage-laser" class="p-2.5 rounded-2xl bg-cozy-panel hover:bg-cozy-border text-slate-200 border border-cozy-border transition cursor-pointer" title="Laser Pointer (Highlight things on the video for friends)">
+                    <button type="button" id="btn-stage-laser" class="dock-btn" title="Laser Pointer (Highlight things on the video for friends)" aria-label="Laser pointer">
                         <i data-lucide="wand-2" class="w-4 h-4"></i>
                     </button>
-
-                    <button type="button" id="btn-stage-pip" class="p-2.5 rounded-2xl bg-cozy-panel hover:bg-cozy-border text-slate-200 border border-cozy-border transition cursor-pointer" title="Picture-in-Picture Mode">
+                    <button type="button" id="btn-stage-pip" class="dock-btn" title="Picture-in-Picture Mode" aria-label="Picture in picture">
                         <i data-lucide="picture-in-picture-2" class="w-4 h-4"></i>
                     </button>
-
-                    <button type="button" id="btn-fullscreen" class="px-3.5 py-2.5 rounded-2xl bg-cozy-panel hover:bg-cozy-pink hover:text-slate-950 text-slate-200 border border-cozy-border flex items-center gap-1.5 text-xs font-semibold transition cursor-pointer" title="Expand Video to Fill 100% Screen">
+                    <button type="button" id="btn-fullscreen" class="dock-btn hover:!bg-cozy-pink hover:!text-slate-950" title="Expand Video to Fill 100% Screen" aria-label="Full screen">
                         <i data-lucide="maximize" class="w-4 h-4"></i>
                         <span class="hidden sm:inline" id="label-fullscreen">Full Screen</span>
                     </button>
                 </div>
+
+                <!-- Sound: what you hear -->
+                <div id="sound-popover" class="hidden absolute right-0 bottom-[calc(100%+8px)] w-64 p-4 rounded-2xl bg-cozy-card/95 backdrop-blur-xl border border-cozy-border shadow-2xl z-50 flex-col gap-3">
+                    <div class="font-display font-bold text-sm text-white">What you hear</div>
+                    <label class="flex flex-col gap-1.5 text-xs text-slate-300">
+                        <span class="flex justify-between"><span>Movie</span><span id="label-movie-vol" class="text-slate-400">100%</span></span>
+                        <input id="slider-hear-movie" type="range" min="0" max="1" step="0.05" value="1" class="w-full accent-cozy-pink cursor-pointer">
+                    </label>
+                    <label class="flex flex-col gap-1.5 text-xs text-slate-300">
+                        <span class="flex justify-between"><span>Friends' voices</span><span id="label-friends-vol" class="text-slate-400">100%</span></span>
+                        <input id="slider-hear-friends" type="range" min="0" max="1" step="0.05" value="1" class="w-full accent-cozy-lavender cursor-pointer">
+                    </label>
+                    <div class="flex items-center justify-between gap-3 text-xs text-slate-200">
+                        <span>My subtitles <span class="text-slate-400">(only on my screen)</span></span>
+                        <button type="button" id="btn-hear-subtitles" class="shrink-0 px-3 py-1.5 rounded-xl border border-cozy-border bg-cozy-panel hover:bg-cozy-border text-xs font-semibold text-white cursor-pointer">Choose</button>
+                    </div>
+                </div>
+            </div>
             </div>
         </section>
 
         <!-- ========== RIGHT COLUMN / SLIDE-OUT DRAWER: CAMERAS & LIVE CHAT ========== -->
         <aside id="sidebar-column" class="w-full lg:w-[330px] flex flex-col gap-3 min-h-0 h-[360px] lg:h-auto shrink-0 transition-transform duration-300 z-40 overflow-y-auto">
 
-            <!-- What you hear -->
-            <div id="card-hear" class="glass-card rounded-3xl p-4 border border-cozy-border flex flex-col gap-3 shrink-0">
-                <div class="flex items-center justify-between">
-                    <h3 class="font-display font-bold text-sm text-white">What you hear</h3>
-                    <button type="button" id="btn-close-drawer-inside" onclick="window.veeveeToggleDrawer(false)" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 transition cursor-pointer">
-                        <span>Hide</span>
-                        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                    </button>
-                </div>
-                <label class="flex flex-col gap-1.5 text-xs text-slate-300">
-                    <span class="flex justify-between"><span>Movie</span><span id="label-movie-vol" class="text-slate-400">100%</span></span>
-                    <input id="slider-hear-movie" type="range" min="0" max="1" step="0.05" value="1" class="w-full accent-cozy-pink cursor-pointer">
-                </label>
-                <label class="flex flex-col gap-1.5 text-xs text-slate-300">
-                    <span class="flex justify-between"><span>Friends' voices</span><span id="label-friends-vol" class="text-slate-400">100%</span></span>
-                    <input id="slider-hear-friends" type="range" min="0" max="1" step="0.05" value="1" class="w-full accent-cozy-lavender cursor-pointer">
-                </label>
-                <div class="flex items-center justify-between gap-3 text-xs text-slate-200">
-                    <span>Lower the movie when someone talks</span>
-                    <button type="button" id="switch-autoduck" role="switch" aria-checked="true" class="vv-switch shrink-0 cursor-pointer" title="Auto-duck"><span></span></button>
-                </div>
-                <div class="flex items-center justify-between gap-3 text-xs text-slate-200">
-                    <span>My subtitles <span class="text-slate-400">(only on my screen)</span></span>
-                    <button type="button" id="btn-hear-subtitles" class="shrink-0 px-3 py-1.5 rounded-xl border border-cozy-border bg-cozy-panel hover:bg-cozy-border text-xs font-semibold text-white cursor-pointer">Choose</button>
-                </div>
-            </div>
-
             <!-- Room tools -->
             <div id="card-tools" class="glass-card rounded-3xl p-4 border border-cozy-border flex flex-col gap-3 shrink-0">
                 <div class="flex items-center justify-between gap-2">
                     <h3 class="font-display font-bold text-sm text-white">Room tools</h3>
-                    <button type="button" id="btn-remote-mode" class="px-3 py-1.5 rounded-xl bg-cozy-panel hover:bg-cozy-border text-xs font-semibold text-white cursor-pointer" title="Who can play, pause and seek the movie">Remote: everyone</button>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="btn-remote-mode" class="px-3 py-1.5 rounded-xl bg-cozy-panel hover:bg-cozy-border text-xs font-semibold text-white cursor-pointer" title="Who can play, pause and seek the movie">Remote: everyone</button>
+                        <button type="button" id="btn-close-drawer-inside" onclick="window.veeveeToggleDrawer(false)" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-cozy-panel transition cursor-pointer" title="Hide the side panel" aria-label="Hide the side panel">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="grid grid-cols-4 gap-1.5">
                     <button type="button" id="tool-laser" aria-pressed="false" class="tool-btn" title="Laser pointer: point at things on the movie"><i data-lucide="wand-2" class="w-4 h-4"></i><span>Laser</span></button>
@@ -1396,7 +1399,7 @@
 
                 <div id="chat-messages" class="flex-1 overflow-y-auto py-3 px-1 space-y-2.5 text-xs select-text">
                     <div class="bg-cozy-panel/60 border border-cozy-border/60 rounded-2xl p-2.5 text-center text-slate-400 text-xs">
-                        ✨ Welcome to VeeVee! Use the tab on the right edge of the screen anytime to slide this chat in or out — even in Full Screen mode.
+                        Welcome to VeeVee! Use the tab on the right edge of the screen anytime to slide this chat in or out — even in Full Screen mode.
                     </div>
                 </div>
 
@@ -1521,7 +1524,7 @@
             ytPlayer: null,
             ytReady: false,
             ytVideoId: null,
-            autoDuckEnabled: true,
+            autoDuckEnabled: false,
             sfxEnabled: true,
             laserActive: false,
             laserPoints: [],
@@ -2580,7 +2583,7 @@
             window.postMessage({ type: 'VEEVEE_EXTENSION_PING' }, '*');
             setTimeout(() => {
                 if (state.extensionDetected) {
-                    showToast('VeeVee Watch Party Bridge is active! ✅', 'success');
+                    showToast('VeeVee Watch Party Bridge is active!', 'success');
                     window.veeveeCloseExtensionModal();
                 } else {
                     showToast('Extension not detected yet. Load the unpacked folder in chrome://extensions and refresh this page (F5).', 'warning');
@@ -2705,7 +2708,7 @@
                 dom.extModalDot.className = 'w-3 h-3 rounded-full bg-cozy-mint shrink-0';
             }
             if (dom.modalExtStatusText) {
-                dom.modalExtStatusText.textContent = `✅ VeeVee Bridge v${ver} detected and ready!`;
+                dom.modalExtStatusText.textContent = `VeeVee Bridge v${ver} detected and ready!`;
                 dom.modalExtStatusText.className = 'text-xs text-cozy-mint font-bold';
             }
         }
@@ -2967,7 +2970,7 @@
         window.addEventListener('appinstalled', () => {
             state.deferredInstallPrompt = null;
             showInstallButtons(false);
-            showToast('VeeVee is installed! Open it from your home screen or apps. 🎉', 'success');
+            showToast('VeeVee is installed! Open it from your home screen or apps.', 'success');
         });
         // iPhone / iPad have no install prompt - show how to add it to the home screen
         if (IS_IOS && !isStandaloneApp()) showInstallButtons(true);
@@ -3564,7 +3567,7 @@
                     startSeconds: startSeconds,
                     sender: state.username
                 });
-                appendSystemMessage(`▶️ ${state.username} started a synchronized YouTube video!`);
+                appendSystemMessage(`▶ ${state.username} started a synchronized YouTube video!`);
             }
         }
 
@@ -3786,7 +3789,7 @@
             } else {
                 state.micEnabled = stream.getAudioTracks().some(t => t.enabled);
                 state.camEnabled = !stream._isAvatarFallback && stream.getVideoTracks().some(t => t.enabled);
-                showToast('Camera & Microphone active! ✨', 'success');
+                showToast('Camera & Microphone active!', 'success');
             }
 
             updateMediaButtonsUI();
@@ -3820,7 +3823,7 @@
             updateMediaButtonsUI();
             renderCameraTile('local', state.localCamStream, `${state.username} (You)`, true);
             replaceOutgoingCameraStreamTracks(state.localCamStream);
-            showToast('Hardware Camera & Microphone connected! 🎥🎙️', 'success');
+            showToast('Hardware Camera & Microphone connected!', 'success');
         }
 
         function updateMediaButtonsUI() {
@@ -3901,17 +3904,6 @@
                     if (isSpeaking) state.activeSpeakers.add(peerId);
                     else state.activeSpeakers.delete(peerId);
 
-                    if (state.autoDuckEnabled) {
-                        const targetVol = state.activeSpeakers.size > 0
-                            ? Math.max(0.12, state.userStageVolume * 0.3)
-                            : state.userStageVolume;
-                        if (!dom.mainScreenVideo.muted && !state.isSharingScreen) {
-                            dom.mainScreenVideo.volume += (targetVol - dom.mainScreenVideo.volume) * 0.2;
-                        }
-                        if (state.stageMode === 'youtube' && state.ytPlayer && typeof state.ytPlayer.setVolume === 'function') {
-                            state.ytPlayer.setVolume(Math.round(targetVol * 100));
-                        }
-                    }
                     requestAnimationFrame(checkAudioLevel);
                 }
                 checkAudioLevel();
@@ -4292,7 +4284,7 @@
         function announcePlatformSwitch(label, platform) {
             dom.streamSourceLabel.textContent = `LIVE • ${label}`;
             broadcastData({ type: 'platform-switch', label: label, platformName: platform ? platform.name : '', surface: state.shareSurface || 'browser', sender: state.username });
-            appendSystemMessage(`🔄 You switched the shared screen to ${platform ? platform.name : 'another tab'}.`);
+            appendSystemMessage(`You switched the shared screen to ${platform ? platform.name : 'another tab'}.`);
             showToast(`Now sharing ${platform ? platform.name : 'the new tab'} - everyone stays connected.`, 'success');
             updateVodTrackSelectorsUI(true);
             updatePlatformSwitchBar();
@@ -4422,7 +4414,7 @@
                     url: url,
                     sender: state.username
                 });
-                appendSystemMessage(`🎬 ${state.username} loaded a synchronized movie link!`);
+                appendSystemMessage(`${state.username} loaded a synchronized movie link!`);
             }
         }
 
@@ -4450,7 +4442,7 @@
                         : dom.mainScreenVideo.mozCaptureStream ? dom.mainScreenVideo.mozCaptureStream() : null;
 
                     if (capturedStream) {
-                        activateSharedStageStream(capturedStream, `🎬 ${file.name}`, true);
+                        activateSharedStageStream(capturedStream, `${file.name}`, true);
                     }
                 }).catch(() => {});
             };
@@ -4485,7 +4477,7 @@
                 ctx.fillStyle = '#FFFFFF';
                 ctx.font = 'bold 44px Quicksand, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('🍿 VeeVee • Interactive Stage Stream', canvas.width / 2, canvas.height / 2 + 105);
+                ctx.fillText('VeeVee • Interactive Stage Stream', canvas.width / 2, canvas.height / 2 + 105);
 
                 ctx.fillStyle = '#34D399';
                 ctx.font = '600 22px Plus Jakarta Sans, sans-serif';
@@ -4726,7 +4718,7 @@
                     active: false,
                     sender: state.username
                 });
-                appendSystemMessage(`⏹️ ${state.username} stopped the stream.`);
+                appendSystemMessage(`${state.username} stopped the stream.`);
             }
         }
 
@@ -4871,7 +4863,7 @@
                 updateParticipantsCounter();
 
                 dom.displayRoomId.textContent = state.roomId;
-                dom.roleBadge.textContent = state.isHost ? '👑 Room Host' : '✨ Guest';
+                dom.roleBadge.textContent = state.isHost ? 'Room Host' : 'Guest';
                 hideLobby();
 
                 if (state.isHost) {
@@ -5063,7 +5055,7 @@
                     const wasReconnecting = state.joinPhase === 'reconnecting';
                     state.joinPhase = 'in-room';
                     updateConnectionUI('connected', 'Connected to Room');
-                    if (wasReconnecting) showToast('Reconnected to the room! 🎉', 'success');
+                    if (wasReconnecting) showToast('Reconnected to the room!', 'success');
                 }
 
                 conn.send({
@@ -5140,7 +5132,7 @@
 
                     if (isNew) {
                         playNotificationSound('join');
-                        appendSystemMessage(`👋 ${data.username} joined the room!`);
+                        appendSystemMessage(`${data.username} joined the room!`);
                         showToast(`${data.username} joined the Watch Party!`, 'info');
                     }
                     break;
@@ -5159,12 +5151,12 @@
                 }
                 case 'load-youtube': {
                     loadYouTubeStageVideo(data.videoId, data.startSeconds || 0, false);
-                    appendSystemMessage(`▶️ ${data.sender} started a YouTube video!`);
+                    appendSystemMessage(`▶ ${data.sender} started a YouTube video!`);
                     break;
                 }
                 case 'load-url': {
                     startDirectUrlStream(data.url, false);
-                    appendSystemMessage(`🎬 ${data.sender} started a synchronized movie!`);
+                    appendSystemMessage(`${data.sender} started a synchronized movie!`);
                     break;
                 }
                 case 'stage-playback': {
@@ -5189,7 +5181,7 @@
                     }
                     sendExtensionCommand(state.isStagePaused ? 'pause' : 'play');
                     updateStagePlayPauseUI();
-                    appendSystemMessage(`${state.isStagePaused ? '⏸️' : '▶️'} ${data.sender} ${state.isStagePaused ? 'paused' : 'resumed'} the movie.`);
+                    appendSystemMessage(`${data.sender} ${state.isStagePaused ? 'paused' : 'resumed'} the movie.`);
                     break;
                 }
                 case 'stage-seek': {
@@ -5221,17 +5213,17 @@
                 }
                 case 'stage-speed': {
                     changeStagePlaybackSpeed(data.speed, false);
-                    appendSystemMessage(`⏩ ${data.sender} changed playback speed to ${data.speed}x.`);
+                    appendSystemMessage(`${data.sender} changed playback speed to ${data.speed}x.`);
                     break;
                 }
                 case 'stage-skip-intro': {
                     sendExtensionCommand('skipIntro');
-                    appendSystemMessage(`⏭️ ${data.sender} skipped the intro.`);
+                    appendSystemMessage(`${data.sender} skipped the intro.`);
                     break;
                 }
                 case 'vod-track-change': {
                     sendExtensionCommand(data.trackType, data.trackValue);
-                    appendSystemMessage(`🌍 ${data.sender} switched stream ${data.trackType === 'setAudioTrack' ? 'audio language' : 'subtitles'}.`);
+                    appendSystemMessage(`${data.sender} switched stream ${data.trackType === 'setAudioTrack' ? 'audio language' : 'subtitles'}.`);
                     break;
                 }
                 case 'laser-point': {
@@ -5244,7 +5236,7 @@
                 }
                 case 'platform-switch-pending': {
                     if (!state.isSharingScreen) {
-                        appendSystemMessage(`⏳ ${data.sender} is switching to ${data.platformName || 'another platform'}... hang on!`);
+                        appendSystemMessage(`${data.sender} is switching to ${data.platformName || 'another platform'}... hang on!`);
                     }
                     break;
                 }
@@ -5262,8 +5254,8 @@
                     }
                     updateStagePlayPauseUI();
                     updateVodTrackSelectorsUI(true);
-                    appendSystemMessage(`🔄 ${data.sender} switched to ${data.platformName || 'another tab'}.`);
-                    showToast(`${data.sender} switched to ${data.platformName || 'another tab'} 🍿`, 'info');
+                    appendSystemMessage(`${data.sender} switched to ${data.platformName || 'another tab'}.`);
+                    showToast(`${data.sender} switched to ${data.platformName || 'another tab'}`, 'info');
                     break;
                 }
                 case 'sticker': {
@@ -5284,7 +5276,7 @@
                         const changed = state.remoteMode !== data.mode;
                         state.remoteMode = data.mode;
                         renderRemoteMode();
-                        if (changed) appendSystemMessage(data.mode === 'host' ? '🎮 Only the host controls the movie now.' : '🎮 Everyone can control the movie now.');
+                        if (changed) appendSystemMessage(data.mode === 'host' ? 'Only the host controls the movie now.' : 'Everyone can control the movie now.');
                     }
                     break;
                 }
@@ -5302,7 +5294,7 @@
                 case 'break': {
                     const minutes = Math.min(30, Math.max(1, Number(data.minutes) || 5));
                     startBreak(minutes);
-                    appendSystemMessage(`☕ ${String(data.sender || 'Someone').slice(0, 40)} started a ${minutes} minute break.`);
+                    appendSystemMessage(`${String(data.sender || 'Someone').slice(0, 40)} started a ${minutes} minute break.`);
                     break;
                 }
                 case 'break-end': {
@@ -5354,7 +5346,7 @@
                     break;
                 }
                 case 'typing': {
-                    dom.typingIndicator.textContent = `✍️ ${data.sender} is typing...`;
+                    dom.typingIndicator.textContent = `${data.sender} is typing...`;
                     dom.typingIndicator.classList.remove('hidden');
                     clearTimeout(state.typingTimeout);
                     state.typingTimeout = setTimeout(() => dom.typingIndicator.classList.add('hidden'), 2200);
@@ -5381,7 +5373,7 @@
             state.peerPlayheads.delete(peerId);
             removeCameraTile(peerId);
             updateParticipantsCounter();
-            if (peerInfo) appendSystemMessage(`💨 ${peerInfo.username} left the room.`);
+            if (peerInfo) appendSystemMessage(`${peerInfo.username} left the room.`);
 
             // Guest lost the room host -> try to get back in automatically
             if (!state.isHost && peerId === state.roomId && wasInRoom && state.peer && !state.peer.destroyed) {
@@ -5556,7 +5548,7 @@
             state.remoteMode = state.remoteMode === 'host' ? 'everyone' : 'host';
             renderRemoteMode();
             broadcastData({ type: 'remote-mode', mode: state.remoteMode });
-            appendSystemMessage(state.remoteMode === 'host' ? '🎮 Only you (the host) control the movie now.' : '🎮 Everyone can control the movie now.');
+            appendSystemMessage(state.remoteMode === 'host' ? 'Only you (the host) control the movie now.' : 'Everyone can control the movie now.');
         });
 
         // ==================== MOMENTS: bookmarks on the timeline ====================
@@ -5578,7 +5570,7 @@
             if (silent || !dom.chatMessages) return;
             const row = document.createElement('div');
             row.className = 'bg-cozy-bg/70 border border-cozy-border/60 rounded-xl px-3 py-1.5 text-xs text-slate-300 flex items-center justify-between gap-2';
-            row.innerHTML = `<span>⭐ <b style="color: ${m.color}">${escapeHtml(m.sender)}</b> saved a moment at ${formatSeconds(m.t)}</span>`;
+            row.innerHTML = `<span><b style="color: ${m.color}">${escapeHtml(m.sender)}</b> saved a moment at ${formatSeconds(m.t)}</span>`;
             const jump = document.createElement('button');
             jump.type = 'button';
             jump.className = 'px-2.5 py-1 rounded-lg bg-cozy-panel hover:bg-cozy-border text-white font-semibold cursor-pointer shrink-0';
@@ -5608,7 +5600,7 @@
             const m = { id: Math.random().toString(36).slice(2, 12), t: getCurrentPlaybackSeconds(), sender: state.username, color: safeColor(state.avatarColor) };
             addMoment(m, false);
             broadcastData({ type: 'moment', ...m });
-            showToast(`Moment saved at ${formatSeconds(m.t)} ⭐`, 'success');
+            showToast(`Moment saved at ${formatSeconds(m.t)}`, 'success');
         });
 
         // ==================== BREAK FOR EVERYONE ====================
@@ -5623,7 +5615,7 @@
                 if (el) el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
                 if (left <= 0) {
                     endBreak();
-                    showToast('The break is over. Press Start when everyone is back 🍿', 'info');
+                    showToast('The break is over. Press Start when everyone is back', 'info');
                 }
             };
             tick();
@@ -5646,7 +5638,7 @@
             if (!state.isStagePaused) toggleStagePlayPause(true);
             startBreak(5);
             broadcastData({ type: 'break', minutes: 5, sender: state.username });
-            appendSystemMessage('☕ You started a 5 minute break.');
+            appendSystemMessage('You started a 5 minute break.');
         });
 
         bindEvent('btn-break-end', 'click', () => {
@@ -5708,7 +5700,7 @@
             }
             if (!canControlMovie()) return;
             seekStageVideo(getCurrentPlaybackSeconds(), true);
-            showToast('Everyone jumped to your position 🔄', 'success');
+            showToast('Everyone jumped to your position', 'success');
         }
         bindEvent('tool-sync', 'click', syncEveryoneToMe);
         bindEvent('sync-status-pill', 'click', syncEveryoneToMe);
@@ -5822,7 +5814,7 @@
             state.votes = [];
             renderVotes();
             broadcastData({ type: 'vote-clear' });
-            appendSystemMessage(`🗳️ The winner is on: ${v.title}`);
+            appendSystemMessage(`The winner is on: ${v.title}`);
         }
 
         bindEvent('vote-form', 'submit', (e) => {
@@ -5860,13 +5852,29 @@
             if (label) label.textContent = `${Math.round(v * 100)}%`;
         });
         bindEvent('slider-hear-friends', 'input', (e) => applyFriendsVolume(parseFloat(e.target.value)));
-        bindEvent('switch-autoduck', 'click', () => { if (dom.btnToggleAutoduck) dom.btnToggleAutoduck.click(); refreshCardStates(); });
-        bindEvent('btn-hear-subtitles', 'click', () => openLanguageModal());
+        bindEvent('btn-hear-subtitles', 'click', () => { setSoundPopover(false); openLanguageModal(); });
+
+        function setSoundPopover(open) {
+            const pop = document.getElementById('sound-popover');
+            const btn = document.getElementById('btn-sound');
+            if (!pop || !btn) return;
+            pop.classList.toggle('hidden', !open);
+            pop.classList.toggle('flex', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        bindEvent('btn-sound', 'click', (e) => {
+            e.stopPropagation();
+            const pop = document.getElementById('sound-popover');
+            setSoundPopover(!!pop && pop.classList.contains('hidden'));
+        });
+        document.addEventListener('click', (e) => {
+            const pop = document.getElementById('sound-popover');
+            if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target)) setSoundPopover(false);
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSoundPopover(false); });
         bindEvent('tool-laser', 'click', () => { if (dom.btnStageLaser) dom.btnStageLaser.click(); refreshCardStates(); });
 
         function refreshCardStates() {
-            const sw = document.getElementById('switch-autoduck');
-            if (sw) sw.setAttribute('aria-checked', state.autoDuckEnabled ? 'true' : 'false');
             const laser = document.getElementById('tool-laser');
             if (laser) laser.setAttribute('aria-pressed', state.laserActive ? 'true' : 'false');
             const movie = document.getElementById('slider-hear-movie');
@@ -6258,7 +6266,7 @@
             state.micEnabled = !state.micEnabled;
             if (state.localCamStream) state.localCamStream.getAudioTracks().forEach(t => t.enabled = state.micEnabled);
             updateMediaButtonsUI();
-            showToast(state.micEnabled ? 'Microphone unmuted 🎙️' : 'Microphone muted 🔇', 'info');
+            showToast(state.micEnabled ? 'Microphone unmuted' : 'Microphone muted', 'info');
         });
 
         bindEvent(dom.btnToggleCam, 'click', async () => {
@@ -6269,7 +6277,7 @@
             state.camEnabled = !state.camEnabled;
             if (state.localCamStream) state.localCamStream.getVideoTracks().forEach(t => t.enabled = state.camEnabled);
             updateMediaButtonsUI();
-            showToast(state.camEnabled ? 'Camera turned on 📷' : 'Camera turned off', 'info');
+            showToast(state.camEnabled ? 'Camera turned on' : 'Camera turned off', 'info');
         });
 
         bindEvent(dom.btnUnmuteStage, 'click', () => {
@@ -6278,18 +6286,12 @@
             dom.btnUnmuteStage.classList.add('hidden');
         });
 
-        bindEvent(dom.btnToggleAutoduck, 'click', () => {
-            state.autoDuckEnabled = !state.autoDuckEnabled;
-            dom.btnToggleAutoduck.classList.toggle('text-cozy-mint', state.autoDuckEnabled);
-            dom.btnToggleAutoduck.classList.toggle('text-slate-400', !state.autoDuckEnabled);
-            showToast(state.autoDuckEnabled ? 'Auto-Ducking enabled' : 'Auto-Ducking disabled', 'info');
-        });
 
         bindEvent(dom.btnToggleSfx, 'click', () => {
             state.sfxEnabled = !state.sfxEnabled;
             dom.btnToggleSfx.innerHTML = `<i data-lucide="${state.sfxEnabled ? 'bell' : 'bell-off'}" class="w-4 h-4 ${state.sfxEnabled ? 'text-cozy-lavender' : 'text-slate-400'}"></i>`;
             safeCreateIcons({ nodes: [dom.btnToggleSfx] });
-            showToast(state.sfxEnabled ? 'Notification sounds ON 🔔' : 'Notification sounds muted 🔕', 'info');
+            showToast(state.sfxEnabled ? 'Notification sounds on' : 'Notification sounds muted', 'info');
         });
 
         bindEvent(dom.sliderStageVolume, 'change', (e) => e.target.blur());
@@ -6321,7 +6323,7 @@
                 document.execCommand('copy');
                 tempInput.remove();
             }
-            showToast('Invite link copied to clipboard! 🔗✨', 'success');
+            showToast('Invite link copied to clipboard!', 'success');
         }
         bindEvent(dom.btnCopyInvite, 'click', copyInviteLink);
         bindEvent(dom.btnCopyInviteMobile, 'click', copyInviteLink);
