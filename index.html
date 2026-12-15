@@ -449,6 +449,11 @@
         body:not(.immersive-fullscreen) #bottom-dock #btn-open-devices { height: 36px; }
         body:not(.immersive-fullscreen) #bottom-dock .emoji-bar { padding: 2px; }
         body:not(.immersive-fullscreen) #bottom-dock .reaction-btn { width: 30px; height: 30px; }
+        /* medium screens: icons only so the whole bar fits */
+        @media (max-width: 1279px) {
+            body:not(.immersive-fullscreen) #bottom-dock .dock-btn > span { display: none; }
+            body:not(.immersive-fullscreen) #bottom-dock .dock-btn { padding: 0 9px; }
+        }
         @media (max-width: 1023px) {
             body:not(.immersive-fullscreen) #bottom-dock { overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
             body:not(.immersive-fullscreen) #bottom-dock::-webkit-scrollbar { display: none; }
