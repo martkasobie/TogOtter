@@ -449,6 +449,11 @@
         body:not(.immersive-fullscreen) #bottom-dock #btn-open-devices { height: 36px; }
         body:not(.immersive-fullscreen) #bottom-dock .emoji-bar { padding: 2px; }
         body:not(.immersive-fullscreen) #bottom-dock .reaction-btn { width: 30px; height: 30px; }
+        /* medium screens: icons only so the whole bar fits */
+        @media (max-width: 1279px) {
+            body:not(.immersive-fullscreen) #bottom-dock .dock-btn > span { display: none; }
+            body:not(.immersive-fullscreen) #bottom-dock .dock-btn { padding: 0 9px; }
+        }
         @media (max-width: 1023px) {
             body:not(.immersive-fullscreen) #bottom-dock { overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
             body:not(.immersive-fullscreen) #bottom-dock::-webkit-scrollbar { display: none; }
@@ -498,8 +503,8 @@
         .stage-bubble { max-width: 320px; padding: 7px 12px; border-radius: 14px; background: rgba(19,17,28,.8); color: #F6F1FC; font-size: 14px; line-height: 1.35; transition: opacity .6s ease; display: flex; align-items: center; gap: 8px; }
         .stage-bubble b { font-weight: 800; }
         .stage-bubble.fading { opacity: 0; }
-        .otter-img { image-rendering: pixelated; display: block; }
-        .sticker-pick { height: 64px; border-radius: 14px; background: #252136; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .otter-img { display: block; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
+        .sticker-pick { height: 76px; border-radius: 14px; background: #252136; display: flex; align-items: center; justify-content: center; cursor: pointer; }
         .sticker-pick:hover { background: #352F4B; }
         .moment-mark { position: absolute; top: 0; width: 3px; height: 8px; margin-left: -1px; border-radius: 2px; background: #FBBF24; }
         @media (max-width: 1023px) {
@@ -1437,12 +1442,12 @@
 
                 <div id="sticker-drawer" class="hidden absolute bottom-16 left-3 right-3 p-2.5 rounded-2xl bg-cozy-card/95 backdrop-blur-xl border border-cozy-border shadow-2xl z-30">
                     <div class="text-xs font-semibold text-slate-300 mb-2 px-1">Otter stickers</div>
-                    <div id="sticker-grid" class="grid grid-cols-4 gap-1.5"></div>
+                    <div id="sticker-grid" class="grid grid-cols-4 gap-1.5 max-h-[300px] overflow-y-auto pr-1"></div>
                 </div>
 
                 <form id="chat-form" class="pt-2 flex items-center gap-1.5">
                     <button type="button" id="btn-toggle-stickers" class="p-1.5 rounded-2xl bg-cozy-panel hover:bg-cozy-border transition shrink-0 cursor-pointer" title="Otter stickers" aria-label="Otter stickers">
-                        <img id="sticker-btn-img" alt="" width="28" height="28" style="image-rendering: pixelated; display: block;">
+                        <img id="sticker-btn-img" alt="" width="28" height="28" style="display: block;">
                     </button>
                     <button type="button" id="btn-toggle-emoji" class="p-2.5 rounded-2xl bg-cozy-panel hover:bg-cozy-border text-cozy-lavender transition shrink-0 cursor-pointer" title="Insert Emoji">
                         <i data-lucide="smile" class="w-4 h-4"></i>
@@ -5275,7 +5280,7 @@
                     break;
                 }
                 case 'sticker': {
-                    if (typeof data.mood !== 'string' || !OTTER_ART[data.mood]) break;
+                    if (!otterId(data.mood)) break;
                     dom.typingIndicator.classList.add('hidden');
                     playNotificationSound('chat');
                     appendChatMessage({ sender: String(data.sender || 'Guest').slice(0, 40), color: data.color, sticker: data.mood, time: String(data.time || '').slice(0, 12), isSelf: false });
@@ -5452,42 +5457,41 @@
         }
 
         // ==================== OTTER STICKERS (pixel art, 40 x 40) ====================
-        const OTTER_PAL = {"a": "#1D1D24", "b": "#2B1A12", "c": "#3B2314", "d": "#4A2E1E", "e": "#4FA8FF", "f": "#6B4027", "g": "#6E4329", "h": "#86CFFA", "i": "#8E5D3D", "j": "#9B8CF0", "k": "#A06C4A", "l": "#B9AEF5", "m": "#C3A6F5", "n": "#E6D9FF", "o": "#F472B6", "p": "#F7E7D3", "q": "#FF4F5E", "r": "#FF4F86", "s": "#FF6F98", "t": "#FF7A98", "u": "#FF8FB1", "v": "#FFA3BE", "w": "#FFC53D", "x": "#FFE08A", "y": "#FFF4DA"};
-        const OTTER_ART = {"popcorn":["........................................","........................................","........................................","........................................","........................................","........................................","................cccccccc................",".............ccciiiiiiiiccc.............","...........cciiiiiiiiiiiiiicc...........",".........cciiiiiiikkkkiiiiiiicc.........","........ciiiikkkkkkkkkkkkkkiiiic........",".......ciiiikkkkkkkkkkkkkkkkiiiic.......","......ciiiikkkkkkkkkkkkkkkkkkiiiic......",".....ciiiiikkkkkkkkkkkkkkkkkkiiiiic.....","....ciiiiiikkkkkkkkkkkkkkkkkkiiiiiic....","....ciiiiiiikkkkkkkkkkkkkkkkiiiiiiic....","..cciiiiiiiiiikkkkkkkkkkkkiiiiiiiiiicc..",".cggiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiggc.",".cgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiigc.",".cgiiiiiiiiiibiiiiiiiiiiiibiiiiiiiiiigc.",".cgiiiiiiiibbbbbiiiiiiiibbbbbiiiiiiiigc.","..ciiiiiiibbiibbbiiiiiibbbiibbiiiiiiic..","..ciiiiiibbiiiiibiiiiiibiiiiibbiiiiiic..","..ciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiic..","..ciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiic..","..ciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiic..","...ciiuuuuiiiiiipppiipppiiiiiiuuuuiic...","...ciuuuuuuuiiipppbbbbpppiiiuuuuuuuic...","....cuuuuuuuiipppppbbpppppiiuuxxuuuxxc..","....ciuuuuiiddppppppppppppidyyxxxyyxxxc.",".....ciiiiiiiipppppbbpppppiiyyxxxyyxxxc.","......ciiiiiiiippppppppppiiiyyyyoyyyoc..",".......ciiiiiiiippppppppiiiiyooyooyyoc..","........ciiiiiiiippppppiiiiiyooyooyyoc..",".........cciiiiiiiiiiiiiiiiiiooyooyyoc..","...........cciiiiiiiiiiiiiiccooyooyyoc..",".............ccciiiiiiiiccc.cooyooyooc..","................cccccccc....cyoyooyooc..","............................cyoyyoyoc...",".............................ccccccc...."],"sad":["........................................","........................................","........................................","........................................","........................................","........................................","................cccccccc................",".............ccciiiiiiiiccc.............","...........cciiiiiiiiiiiiiicc...........",".........cciiiiiiikkkkiiiiiiicc.........","........ciiiikkkkkkkkkkkkkkiiiic........",".......ciiiikkkkkkkkkkkkkkkkiiiic.......","......ciiiikkkkkkkkkkkkkkkkkkiiiic......",".....ciiiiikkbkkkkkkkkkkkkbkkiiiiic.....","....ciiiiibbbbkkkkkkkkkkkkbbbbiiiiic....","....ciiiibbbkkkkkkkkkkkkkkkkbbbiiiic....","..cciiiiiiiiiikkkkkkkkkkkkiiiiiiiiiicc..",".cggiiiiiiibbbbiiiiiiiiiibbbbiiiiiiiggc.",".cgiiiiiiibbbbppiiiiiiiibbbppiiiiiiiigc.",".cgiiiiiiibbbpppbiiiiiibbbbppbiiiiiiigc.",".cgiiiiiiibbbbppbiiiiiibbbbppbiiiiiiigc.","..ciiiiiibbbbbbbbiiiiiibbbbbbbbiiiiiic..","..ciiiiiiibbfffbbiiiiiibbfffbbiiiiiiic..","..ciiiiiiibpfffbbiiiiiibbpfffbiiiiiiic..","..ciiiiiiiibfffbiiiiiiiibfffbiiiiiiiic..","..ciiiiiiiiibbbiiiiiiiiiibbbiiiiiiiiic..","...ciiuuuuhhiiiipppiipppiiiihhuuuuiic...","...ciuuuuuhhiiipppbbbbpppiiihhuuuuuic...","....cuuuuhhhiipppppbbpppppiihhhuuuuc....","....ciuuuhhhhippppppppppppihhhhuuuic....",".....ciiihhhhippppppppppppihhhhiiic.....","......ciiihhiiippppbbppppiiihhiiic......",".......ciiiiiiiippbbbbppiiiiiiiic.......","........ciiiiiiiippppppiiiiiiiic........",".........cciiiiiiiiiiiiiiiiiicc.........","...........cciiiiiiiiiiiiiicc...........",".............ccciiiiiiiiccc.............","................cccccccc................","........................................","........................................"],"scared":["........................................","........................................","........................................","........................................","........................................","........................................","................cccccccc...........cc...",".............ccciiiiiiiiccc.......chhc..","...........cciiiiiiiiiiiiiicc.....chhc..",".........cciiiiiiikkkkiiiiiiicc..chhhhc.","........ciiiikkkkkkkkkkkkkkiiiic.chhhhc.",".......ciiiikkkkkkkkkkkkkkkkiiiic.chhc..","......ciiiikkkkkkkkkkkkkkkkkkiiiic.cc...",".....ciiiiikkkkkkkkkkkkkkkkkkiiiiic.....","....ciiiiiikkkkkkkkkkkkkkkkkkiiiiiic....","....ciiiiiiikkkkkkkkkkkkkkkkiiiiiiic....","..cciiiiiiibbbbkkkkkkkkkkbbbbiiiiiiicc..",".cggiiiiiibbppbbbiiiiiibbbppbbiiiiiiggc.",".cgiiiiiibbpppppbbiiiibbpppppbbiiiiiigc.",".cgiiiiiibpppppppbiiiibpppppppbiiiiiigc.",".cgiiiiibbppbbbppbiiiibppbbbppbbiiiiigc.","..ciiiiibbppbbbppbiiiibppbbbppbbiiiiic..","..ciiiiiibppbbpppbiiiibpppbbppbiiiiiic..","..ciiiiiibbpppppbbiiiibbpppppbbiiiiiic..","..ciiiiiiibbppbbbiiiiiibbbppbbiiiiiiic..","..ciiiiiiiibbbbiiiiiiiiiibbbbiiiiiiiic..","...ciiuuuuuiiiiipppiipppiiiiiuuuuuiic...","...cggguuuuuiiipppbbbbpppiiiuuuuugggc...","..cggggguuuuiipppppbbpppppiiuuuugggggc..","..cggggguuiiddppppppppppppiiiiuuggggggc.",".cggggggiiiiiipppppbbpppppiiiiiiggggggc.",".cggggggiiiiiiippppbbppppiiiiiiiggggggc.","..cgggggiiiiiiiipppbbpppiiiiiiiigggggc..","..cggggcciiiiiiiippbbppiiiiiiiiccggggc..","...cccc..cciiiiiiiiiiiiiiiiiicc..cccc...","...........cciiiiiiiiiiiiiicc...........",".............ccciiiiiiiiccc.............","................cccccccc................","........................................","........................................"],"lol":["........................................","........................................","........................................","........................................","........................................","........................................","................cccccccc................",".............ccciiiiiiiiccc.............","...........cciiiiiiiiiiiiiicc...........",".........cciiiiiiikkkkiiiiiiicc.........","........ciiiikkkkkkkkkkkkkkiiiic........",".......ciiiikkkkkkkkkkkkkkkkiiiic.......","......ciiiikkkkkkkkkkkkkkkkkkiiiic......",".....ciiiiikkkkkkkkkkkkkkkkkkiiiiic.....","....ciiiiiikkkkkkkkkkkkkkkkkkiiiiiic....","....ciiiiiiikkkkkkkkkkkkkkkkiiiiiiic....","..cciiiiiiiiiikkkkkkkkkkkkiiiiiiiiiicc..",".cggiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiggc.",".cgiiiiiibbiiiiiiiiiiiiiiiiiibbiiiiiigc.",".cgiiiiiibbbbiiiiiiiiiiiiiibbbbiiiiiigc.",".cgiiiiiiiibbbbiiiiiiiiiibbbbiiiiiiiigc.","..ciiiiiiiiibbbiiiiiiiiiibbbiiiiiiiiic..","..ciiiiiiiibbbiiiiiiiiiiiibbbiiiiiiiic..","..ciiiiiibbbiiiiiiiiiiiiiiiibbbiiiiiic..","..ciiiihibbiiiiiiiiiiiiiiiiiibbihiiiic..","..ciiihhhiiiiiiiiiiiiiiiiiiiiiihhhiiic..","...ciihhhuiiiiiipppiipppiiiiiiuhhhiic...","...ciuhhhuuuiiipppbbbbpppiiiuuuhhhuic...","....cuuuuuuuiipppppbbpppppiiuuuuuuuc....","....ciuuuuiiddppppppppppppiiiiuuuuic....",".....ciiiiiiiipppbbbbbbpppiiiiiiiic.....","......ciiiiiiiipppbbbbpppiiiiiiiic......",".......ciiiiiiiipppttpppiiiiiiiic.......","........ciiiiiiiippppppiiiiiiiic........",".........cciiiiiiiiiiiiiiiiiicc.........","...........cciiiiiiiiiiiiiicc...........",".............ccciiiiiiiiccc.............","................cccccccc................","........................................","........................................"],"love":["........................................","........................................","........................................","........................................","...............................cc.cc....","..............................csscssc...","................cccccccc......csssssc...","...ccc.......ccciiiiiiiiccc...csssssc...","..cvvvc....cciiiiiiiiiiiiiicc..csssc....","..cvvvc..cciiiiiiikkkkiiiiiiicc.ccc.....","...cvvc.ciiiikkkkkkkkkkkkkkiiiic........","....cc.ciiiikkkkkkkkkkkkkkkkiiiic.......","......ciiiikkkkkkkkkkkkkkkkkkiiiic......",".....ciiiiikkkkkkkkkkkkkkkkkkiiiiic.....","....ciiiiiikkkkkkkkkkkkkkkkkkiiiiiic....","....ciiiiiiikkkkkkkkkkkkkkkkiiiiiiic....","..cciiiiiiiiiikkkkkkkkkkkkiiiiiiiiiicc..",".cggiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiggc.",".cgiiiiiiirrrirrriiiiiirrrirrriiiiiiigc.",".cgiiiiiirrprrrrrriiiirrprrrrrriiiiiigc.",".cgiiiiiirrprrrrrriiiirrprrrrrriiiiiigc.","..ciiiiiirrrrrrrrriiiirrrrrrrrriiiiiic..","..ciiiiiirrrrrrrriiiiiirrrrrrrriiiiiic..","..ciiiiiiirrrrrriiiiiiiirrrrrriiiiiiic..","..ciiiiiiiiirrriiiiiiiiiirrriiiiiiiiic..","..ciiiiiiiiiiriiiiiiiiiiiiriiiiiiiiiic..","...ciiuuuuuiiiiipppiipppiiiiiuuuuuiic...","...ciuuuuuuuiiipppbbbbpppiiiuuuuuuuic...","....cuuuuuuuiipppppbbpppppiiuuuuuuuc....","....ciuuuuiiddppppppppppppiiiiuuuuic....",".....ciiiiiiiippppbppbppppiiiiiiiic.....","......ciiiiiiiipppbbbbpppiiiiiiiic......",".......ciiiiiiiippppppppiiiiiiiic.......","........ciiiiiiiippppppiiiiiiiic........",".........cciiiiiiiiiiiiiiiiiicc.........","...........cciiiiiiiiiiiiiicc...........",".............ccciiiiiiiiccc.............","................cccccccc................","........................................","........................................"],"sleepy":["...................................cllc.",".....................ccccccc........clc.","..................cccmmmmmmmccc....clc..","................ccmmmmmmmmmmmmmcccc.c...","..............ccmmmmmmmmmmmmmmmmjjjc....",".............cmmmmmmmmmmmmmmmmmmmjc.....","............cmmmmmmmmmmmmmmmmmmmmjc.....","...........cmmmmmmmmmmmmmmmmmmmmmmjc....","..........cmmmmmmmmmmmmmmmmmmmmmmmc.....",".........ccmmmnnnnnnnnnnnnnnnmmmmmmc....","........cinnnnnnnnnnnnnnnnnnnnnnnmmcc...",".......cnnnnnnnkkkkkkkkkkkknnnnnnnnnnc..","......cinnnkkkkkkkkkkkkkkkkkkiiinnnnnnc.",".....ciiiiikkkkkkkkkkkkkkkkkkiiiiinnnnc.","....ciiiiiikkkkkkkkkkkkkkkkkkiiiiinnnnc.","....ciiiiiiikkkkkkkkkkkkkkkkiiiiiiinnc..","..cciiiiiiiiiikkkkkkkkkkkkiiiiiiiiiicc..",".cggiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiggc.",".cgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiigc.",".cgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiigc.",".cgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiigc.","..ciiiiiibiiiiiibbiiiibbiiiiiibiiiiiic..","..ciiiiiibbbbbbbbbiiiibbbbbbbbbiiiiiic..","..ciiiiiibbbbbbbbiiiiiibbbbbbbbiiiiiic..","..ciiiiiibiiiiiiibiiiibiiiiiiibiiiiiic..","..ciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiic..","...ciiuuuuuiiiiipppiipppiiiiiuuuuuiic...","...ciuuuuuuuiiipppbbbbpppiiiuuuuuuuic...","....cuuuuuuuiipppppbbpppppiiuuuuuuuc....","....ciuuuuiiddppppppppppppiiiiuuuuic....",".....ciiiiiiiippppppppppppiiiiiiiic.....","......ciiiiiiiippppbbppppiiiiiiiic......",".......ciiiiiiiipppbbpppiiiiiiiic.......","........ciiiiiiiippppppiiiiiiiic........",".........cciiiiiiiiiiiiiiiiiicc.........","...........cciiiiiiiiiiiiiicc...........",".............ccciiiiiiiiccc.............","................cccccccc................","........................................","........................................"],"shush":["........................................","........................................","........................................","........................................","........................................","........................................","................cccccccc................",".............ccciiiiiiiiccc.............","...........cciiiiiiiiiiiiiicc...........",".........cciiiiiiikkkkiiiiiiicc.........","........ciiiikkkkkkkkkkkkkkiiiic........",".......ciiiikkkkkkkkkkkkkkkkiiiic.......","......ciiiikkkkkkkkkkkkkkkkkkiiiic......",".....ciiiiikkkkkkkkkkkkkkkkkkiiiiic.....","....ciiiiiikkkkkkkkkkkkkkkkkkiiiiiic....","....ciiiiiiikkkkkkkkkkkkkkkkiiiiiiic....","..cciiiiiiiiiikkkkkkkkkkkkiiiiiiiiiicc..",".cggiiiiiiibbbbiiiiiiiiiibbbbiiiiiiiggc.",".cgiiiiiiibbbbppiiiiiiiibbbppiiiiiiiigc.",".cgiiiiiiibbbpppbiiiiiibbbbppbiiiiiiigc.",".cgiiiiiiibbbbppbiiiiiibbbbppbiiiiiiigc.","..ciiiiiibbbbbbbbiiiiiibbbbbbbbiiiiiic..","..ciiiiiiibbfffbbiiiiiibbfffbbiiiiiiic..","..ciiiiiiibpfffbbiiiiiibbpfffbiiiiiiic..","..ciiiiiiiibfffbiiiiiiiibfffbiiiiiiiic..","..ciiiiiiiiibbbiiiiiiiiiibbbiiiiiiiiic..","...ciiuuuuuiiiiipppiipppiiiiiuuuuuiic...","...ciuuuuuuuiiipppbbbbpppciicuuuuuuic...","....cuuuuuuuiipppppbbpppppoocuuuuuuc....","....ciuuuuiiiipbbbbbbbbbbboociuuuuic....",".....ciiiiiiiipbpbpbpbpbpboociiiiic.....","......ciiiiiiiibbbbbbbbbbboociiiic......",".......ciiiiiiiippppppppppoociiic.......","........ciiiiiiiippppppiiciiciic........",".........cciiiiiiiiiiiiiiiiiicc.........","...........cciiiiiiiiiiiiiicc...........",".............ccciiiiiiiiccc.............","................cccccccc................","........................................","........................................"],"twist":["...................cc...................","..................cwwc..................","..................cwwc..................","..................cwwc..................","...................cc...................","........................................","...c............cccccccc............c...","..cwcc.......ccciiiiiiiiccc.......ccwc..","...cwwc....cciiiiiiiiiiiiiicc....cwwc...","....cwc..cciiiiiiikkkkiiiiiiicc..cwc....",".....c..ciiiikkkkkkkkkkkkkkiiiic..c.....",".......ciiiikkkkkkkkkkkkkkkkiiiic.......","......ciiiikkkkkkkkkkkkkkkkkkiiiic......",".ccccciiiiikkkkkkkkkkkkkkkkkkiiiiiccccc.","cwwwwiiiiiikkkkkkkkkkkkkkkkkkiiiiiiwwwwc",".cccciiiiiiikkkkkkkkkkkkkkkkiiiiiiicccc.","..cciiiiiiiiiikkkkkkkkkkkkiiiiiiiiiicc..",".cggiiiiaaaaaaaaaaaaaaaaaaaaaaaaiiiiggc.",".cgiiiiaaaqqqqqqqaaaaaaeeeeeeeaaaiiiigc.",".cgiiiiaaqqqqqqqqqaaaaeeeeeeeeeaaiiiigc.",".cgiiiiaqqqqqqqqqqaaaaeeeeeeeeeeaiiiigc.","..ciiiiaqqqqqqqqqqaaaaeeeeeeeeeeaiiiic..","..ciiiiaqqqqqqqqqqaaaaeeeeeeeeeeaiiiic..","..ciiiiaaqqqqqqqqqaaaaeeeeeeeeeaaiiiic..","..ciiiiaaaaaaaaaaaaaaaaaaaaaaaaaaiiiic..","..ciiiiiiaaaaaaaaaaaaaaaaaaaaaaiiiiiic..","...ciiuuuuuiiiiipppiipppiiiiiuuuuuiic...","...ciuuuuuuuiiipppbbbbpppiiiuuuuuuuic...","....cuuuuuuuiipppppbbpppppiiuuuuuuuc....","....ciuuuuiiddppppppppppppiiiiuuuuic....",".....ciiiiiiiipppppbbpppppiiiiiiiic.....","......ciiiiiiiippppbbppppiiiiiiiic......",".......ciiiiiiiipppbbpppiiiiiiiic.......","........ciiiiiiiippbbppiiiiiiiic........",".........cciiiiiiiiiiiiiiiiiicc.........","...........cciiiiiiiiiiiiiicc...........",".............ccciiiiiiiiccc.............","................cccccccc................","........................................","........................................"]};
-        const OTTER_MOODS = [['popcorn', 'Popcorn time'], ['lol', 'LOL'], ['sad', 'Too sad'], ['scared', 'Jump scare!'],
-            ['love', 'Love this'], ['twist', 'Plot twist!'], ['shush', 'No spoilers'], ['sleepy', 'Zzz…']];
-        const otterUrlCache = {};
+        // Movie-night otter stickers (stickers/<id>.webp). Order = order in the picker.
+        const OTTER_MOODS = [
+            ['bucket', 'Popcorn time'], ['snacks', 'Snack time'], ['nachos', 'Nachos'], ['popcorn-pile', 'Popcorn heaven'],
+            ['sneak-snacks', 'Smuggled snacks'], ['ticket', 'Admit one'], ['late', 'Late for the movie!'], ['usher', 'This way, please'],
+            ['projector', 'Now showing'], ['action', 'Action!'], ['glasses-3d', 'Whoa, 3D!'], ['vr', 'So immersive'],
+            ['laugh', 'Crying laughing'], ['tissues', 'Too sad'], ['horror', 'Too scary'], ['rawr', 'RAWR!'],
+            ['magic', 'Pure magic'], ['space', 'Sci-fi time'], ['mystery', 'Who did it?'],
+            ['hero-mask', 'To the rescue!'], ['director', 'Director mode'], ['marathon', 'Movie marathon'], ['cozy', 'Cozy mode'],
+            ['sleepy', 'Zzz…'], ['not-ok', 'Not OK'], ['ten', '10 / 10'],
+            ['award', 'Give it an award'], ['the-end', 'The End']];
+        const OTTER_IDS = new Set(OTTER_MOODS.map(m => m[0]));
+        // stickers sent by older versions of VeeVee
+        const OTTER_OLD = { popcorn: 'bucket', lol: 'laugh', sad: 'tissues', scared: 'horror', love: 'ten', twist: 'hero-mask', shush: 'mystery', boom: 'hero-mask', hero: 'hero-mask', nope: 'not-ok' };
+        function otterId(mood) {
+            if (typeof mood !== 'string') return null;
+            if (OTTER_IDS.has(mood)) return mood;
+            return OTTER_OLD[mood] || (mood === 'sleepy' ? 'sleepy' : null);
+        }
 
         function safeColor(c) {
             return (typeof c === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(c)) ? c : '#F472B6';
         }
 
         function otterDataUrl(mood) {
-            if (!OTTER_ART[mood]) mood = 'popcorn';
-            if (otterUrlCache[mood]) return otterUrlCache[mood];
-            let rects = '';
-            OTTER_ART[mood].forEach((row, y) => {
-                let x = 0;
-                while (x < row.length) {
-                    const ch = row[x];
-                    let w = 1;
-                    while (x + w < row.length && row[x + w] === ch) w++;
-                    if (ch !== '.' && OTTER_PAL[ch]) rects += `<rect x="${x}" y="${y}" width="${w}" height="1" fill="${OTTER_PAL[ch]}"/>`;
-                    x += w;
-                }
-            });
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" shape-rendering="crispEdges">${rects}</svg>`;
-            otterUrlCache[mood] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-            return otterUrlCache[mood];
+            return `stickers/${otterId(mood) || 'bucket'}.webp`;
         }
 
         function otterLabel(mood) {
-            const m = OTTER_MOODS.find(x => x[0] === mood);
+            const id = otterId(mood);
+            const m = OTTER_MOODS.find(x => x[0] === id);
             return m ? m[1] : 'Otter';
         }
 
-        function otterImgHtml(mood, size) {
-            return `<img class="otter-img" src="${otterDataUrl(mood)}" width="${size}" height="${size}" alt="Otter sticker: ${escapeHtml(otterLabel(mood))}">`;
+        function otterImgHtml(mood, size, lazy) {
+            return `<img class="otter-img" src="${otterDataUrl(mood)}" width="${size}" height="${size}"${lazy ? ' loading="lazy"' : ''} decoding="async" alt="Otter sticker: ${escapeHtml(otterLabel(mood))}">`;
         }
 
         function spawnFloatingSticker(mood, senderName) {
@@ -5501,7 +5505,7 @@
         }
 
         function sendSticker(mood) {
-            if (!OTTER_ART[mood]) return;
+            if (!otterId(mood)) return;
             const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             appendChatMessage({ sender: state.username, color: state.avatarColor, sticker: mood, time, isSelf: true });
             spawnFloatingSticker(mood, state.username);
@@ -5513,10 +5517,10 @@
         (function buildStickerDrawer() {
             const grid = document.getElementById('sticker-grid');
             const btnImg = document.getElementById('sticker-btn-img');
-            if (btnImg) btnImg.src = otterDataUrl('popcorn');
+            if (btnImg) btnImg.src = otterDataUrl('bucket');
             if (!grid) return;
             grid.innerHTML = OTTER_MOODS.map(([mood, label]) =>
-                `<button type="button" class="sticker-pick" data-mood="${mood}" title="${escapeHtml(label)}" aria-label="Send sticker: ${escapeHtml(label)}">${otterImgHtml(mood, 52)}</button>`
+                `<button type="button" class="sticker-pick" data-mood="${mood}" title="${escapeHtml(label)}" aria-label="Send sticker: ${escapeHtml(label)}">${otterImgHtml(mood, 68, true)}</button>`
             ).join('');
             grid.querySelectorAll('.sticker-pick').forEach(btn => btn.addEventListener('click', () => sendSticker(btn.getAttribute('data-mood'))));
             bindEvent('btn-toggle-stickers', 'click', () => {
