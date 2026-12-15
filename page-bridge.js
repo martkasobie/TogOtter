@@ -1,9 +1,9 @@
-// VeeVee Watch Party Bridge v5.1 - Universal VOD Engine (MAIN world)
+// TogOtter Watch Party Bridge v5.1 - Universal VOD Engine (MAIN world)
 // Netflix Cadmium API + Disney+ / Max / Prime Video (DOM + Shadow-DOM audio & subtitle menus)
 (function () {
     'use strict';
 
-    // Never run inside the VeeVee app itself
+    // Never run inside the TogOtter app itself
     if (document.getElementById('stage-container') && document.getElementById('main-screen-video')) return;
     if (window.__veeveeBridgeLoaded) return;
     window.__veeveeBridgeLoaded = true;
@@ -33,7 +33,7 @@
     var lastCmdStamp = 0;
     var tickCount = 0;
 
-    // ---------- Capture Handle: lets VeeVee know exactly WHICH tab is being shared ----------
+    // ---------- Capture Handle: lets TogOtter know exactly WHICH tab is being shared ----------
     try {
         if (window.top === window && navigator.mediaDevices && typeof navigator.mediaDevices.setCaptureHandleConfig === 'function') {
             navigator.mediaDevices.setCaptureHandleConfig({
@@ -646,7 +646,7 @@
         setTimeout(postTelemetry, 300);
     }
 
-    // ---------- Telemetry -> VeeVee ----------
+    // ---------- Telemetry -> TogOtter ----------
     function postTelemetry() {
         try {
             var payload = null;
@@ -688,7 +688,7 @@
         } catch (e) {}
     }
 
-    // ---------- Commands from VeeVee ----------
+    // ---------- Commands from TogOtter ----------
     window.addEventListener('message', function (event) {
         if (event.source !== window) return;
         var data = event.data;

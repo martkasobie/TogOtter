@@ -1,9 +1,9 @@
-// VeeVee service worker - makes the site installable (PWA) and opens it even on a bad connection.
+// TogOtter service worker - makes the site installable (PWA) and opens it even on a bad connection.
 // When you change index.html you do NOT need to touch this file: the page is always loaded fresh
 // from the network first. Only bump CACHE_VERSION if you change the icons or the manifest.
 const CACHE_VERSION = 'veevee-v2';
 
-// The app shell: everything VeeVee needs from your own GitHub Pages site
+// The app shell: everything TogOtter needs from your own GitHub Pages site
 const APP_SHELL = [
     './',
     './index.html',
@@ -14,7 +14,7 @@ const APP_SHELL = [
     './apple-touch-icon.png'
 ];
 
-// Libraries VeeVee loads from CDNs (styles, icons, P2P, ZIP) - cached so the app still opens offline
+// Libraries TogOtter loads from CDNs (styles, icons, P2P, ZIP) - cached so the app still opens offline
 const CDN_HOSTS = [
     'cdn.tailwindcss.com',
     'unpkg.com',
@@ -51,7 +51,7 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
     const sameOrigin = url.origin === self.location.origin;
 
-    // 1) Opening the page (also invite links like ?room=veevee-abc123): network first, cached copy if offline
+    // 1) Opening the page (also invite links like ?room=togotter-abc123): network first, cached copy if offline
     if (request.mode === 'navigate' && sameOrigin) {
         event.respondWith(
             fetch(request)
