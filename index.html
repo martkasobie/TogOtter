@@ -5463,12 +5463,13 @@
             ['sneak-snacks', 'Smuggled snacks'], ['ticket', 'Admit one'], ['late', 'Late for the movie!'], ['usher', 'This way, please'],
             ['projector', 'Now showing'], ['action', 'Action!'], ['glasses-3d', 'Whoa, 3D!'], ['vr', 'So immersive'],
             ['laugh', 'Crying laughing'], ['tissues', 'Too sad'], ['horror', 'Too scary'], ['rawr', 'RAWR!'],
-            ['magic', 'Pure magic'], ['space', 'Sci-fi time'], ['mystery', 'Who did it?'], ['boom', 'Boom!'],
-            ['director', 'Director mode'], ['marathon', 'Movie marathon'], ['cozy', 'Cozy mode'], ['sleepy', 'Zzz…'],
-            ['nope', 'Nope'], ['ten', '10 / 10'], ['award', 'Give it an award'], ['the-end', 'The End']];
+            ['magic', 'Pure magic'], ['space', 'Sci-fi time'], ['mystery', 'Who did it?'], ['hero', 'Hero time'],
+            ['hero-mask', 'To the rescue!'], ['director', 'Director mode'], ['marathon', 'Movie marathon'], ['cozy', 'Cozy mode'],
+            ['sleepy', 'Zzz…'], ['nope', 'Not OK'], ['not-ok', 'Nope, not OK'], ['ten', '10 / 10'],
+            ['award', 'Give it an award'], ['the-end', 'The End']];
         const OTTER_IDS = new Set(OTTER_MOODS.map(m => m[0]));
         // stickers sent by older versions of VeeVee
-        const OTTER_OLD = { popcorn: 'bucket', lol: 'laugh', sad: 'tissues', scared: 'horror', love: 'ten', twist: 'boom', shush: 'mystery' };
+        const OTTER_OLD = { popcorn: 'bucket', lol: 'laugh', sad: 'tissues', scared: 'horror', love: 'ten', twist: 'hero', shush: 'mystery', boom: 'hero' };
         function otterId(mood) {
             if (typeof mood !== 'string') return null;
             if (OTTER_IDS.has(mood)) return mood;
