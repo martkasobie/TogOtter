@@ -494,6 +494,19 @@
             body:not(.immersive-fullscreen) #bottom-dock .reaction-btn { width: 32px; height: 32px; }
             body:not(.immersive-fullscreen) #bottom-dock .reaction-btn img { width: 28px; height: 28px; }
         }
+        /* ==================== "Movie playing in another tab" prompt ==================== */
+        #share-movie-prompt { position: absolute; inset: 0; z-index: 32; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(19,17,28,.78); backdrop-filter: blur(6px); }
+        #share-movie-prompt.hidden { display: none; }
+        .smp-card { max-width: 420px; width: 100%; text-align: center; padding: 22px 22px 16px; border-radius: 24px; background: #1C1929; border: 1px solid #352F4B; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+        .smp-badge { width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font: 800 18px/1 'Quicksand', sans-serif; color: #fff; background: #E50914; }
+        .smp-title { font: 700 18px/1.3 'Quicksand', sans-serif; color: #fff; }
+        .smp-sub { margin-top: 6px; font-size: 13px; color: #B8AECF; }
+        .smp-btn { margin-top: 16px; width: 100%; padding: 14px 18px; border-radius: 16px; font-weight: 800; font-size: 15px; color: #13111C; background: linear-gradient(90deg,#F472B6,#C084FC); cursor: pointer; box-shadow: 0 0 25px -5px rgba(244,114,182,.6); }
+        .smp-btn:hover { filter: brightness(1.05); }
+        .smp-help { margin-top: 10px; font-size: 12px; color: #B8AECF; line-height: 1.4; }
+        .smp-later { margin-top: 8px; font-size: 12px; color: #8E84A8; cursor: pointer; text-decoration: underline; }
+        #share-movie-prompt.smp-pulse .smp-btn { animation: smpPulse 1s ease-in-out 3; }
+        @keyframes smpPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
         /* ==================== RIGHT COLUMN CARDS ==================== */
         .tool-btn { height: 58px; border-radius: 14px; background: #252136; color: #F6F1FC; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: background-color .15s ease; }
         .tool-btn:hover { background: #352F4B; }
@@ -1188,6 +1201,17 @@
                 </button>
 
                 <!-- ==================== BOTTOM HOVER ZONE: DEDICATED MOVIE PLAYBACK & STREAM CONTROLS ==================== -->
+                <!-- A movie is playing in another tab and nobody shows it yet: one click to share it -->
+                <div id="share-movie-prompt" class="hidden" role="dialog" aria-live="polite">
+                    <div class="smp-card">
+                        <div id="smp-badge" class="smp-badge">N</div>
+                        <div class="smp-title"><span id="smp-site">Netflix</span> is playing in another tab</div>
+                        <div class="smp-sub">Show it here so everyone in the room watches it with you.</div>
+                        <button type="button" id="btn-smp-share" class="smp-btn">Show it to everyone</button>
+                        <div class="smp-help">Chrome asks which tab to share: pick <b id="smp-site2">Netflix</b> and keep <b>"Also share tab audio"</b> on.</div>
+                        <button type="button" id="btn-smp-later" class="smp-later">Not now</button>
+                    </div>
+                </div>
                 <div id="stage-controls-hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>Move to the bottom for movie controls</div>
                 <div id="stage-overlay-controls" class="hidden absolute bottom-4 left-4 right-12 z-30 flex-col gap-2.5 px-4 py-3 rounded-2xl bg-black/85 backdrop-blur-xl border border-white/15 shadow-2xl">
 
@@ -1716,6 +1740,9 @@
             "permissions": [
                 "storage"
             ],
+            "background": {
+                "service_worker": "background.js"
+            },
             "content_scripts": [
                 {
                     "matches": [
@@ -2538,6 +2565,61 @@
 
     announce();
 
+    function tellBackground(msg) {
+        if (!extensionAlive()) return;
+        try {
+            var r = chrome.runtime.sendMessage(msg);
+            if (r && typeof r.catch === 'function') r.catch(function () {});
+        } catch (e) {}
+    }
+
+    // ---------- TogOtter tab: say where it is ----------
+    if (isVeeVeePage()) {
+        tellBackground({ type: 'togotter-here' });
+        setInterval(function () { tellBackground({ type: 'togotter-here' }); }, 15000);
+    }
+
+    // ---------- Movie tab: "Show this on TogOtter" button while the movie plays and nobody shares it ----------
+    var pill = null;
+    var pillClosed = false;
+    var lastPlayingAt = 0;
+    var togState = null;
+    function pillParent() { return document.fullscreenElement || document.body; }
+    function ensurePill() {
+        if (pill) return pill;
+        pill = document.createElement('button');
+        pill.type = 'button';
+        pill.setAttribute('aria-label', 'Show this movie on TogOtter');
+        pill.style.cssText = 'position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:10px;' +
+            'padding:12px 20px;border:0;border-radius:999px;cursor:pointer;font:700 15px/1.2 system-ui,sans-serif;color:#13111C;text-align:left;' +
+            'background:linear-gradient(90deg,#F472B6,#C084FC);box-shadow:0 10px 30px rgba(0,0,0,.45);';
+        pill.innerHTML = '<span style="font-size:18px">&#9654;</span><span>Show this movie on TogOtter<br><span style="font-weight:600;font-size:12px;opacity:.8">Click, then pick this tab once</span></span>' +
+            '<span data-close="1" style="margin-left:6px;font-size:20px;opacity:.7" title="Hide">&times;</span>';
+        pill.addEventListener('click', function (e) {
+            if (e.target && e.target.getAttribute && e.target.getAttribute('data-close')) { pillClosed = true; pill.remove(); return; }
+            tellBackground({ type: 'togotter-focus', host: location.hostname });
+        });
+        return pill;
+    }
+    function updatePill() {
+        if (isVeeVeePage()) return;
+        var now = Date.now();
+        var show = !pillClosed && togState && now - togState.at < 20000 && togState.inRoom && !togState.sharing && now - lastPlayingAt < 4000;
+        if (show) {
+            var el = ensurePill();
+            if (el.parentNode !== pillParent()) pillParent().appendChild(el);
+        } else if (pill && pill.parentNode) {
+            pill.remove();
+        }
+    }
+    if (!isVeeVeePage()) {
+        try {
+            chrome.storage.local.get('veeveeTogState', function (res) { togState = (res && res.veeveeTogState) || null; updatePill(); });
+        } catch (e) {}
+        document.addEventListener('fullscreenchange', updatePill);
+        setInterval(updatePill, 1500);
+    }
+
     window.addEventListener('message', function (event) {
         if (event.source !== window) return;
         var data = event.data;
@@ -2556,9 +2638,14 @@
                 }
             });
         }
+        else if (data.type === 'VEEVEE_TOGOTTER_STATE' && isVeeVeePage()) {
+            safeSet({ veeveeTogState: { inRoom: !!data.inRoom, sharing: !!data.sharing, at: Date.now() } });
+        }
         // Streaming tab (page-bridge.js) -> extension
         else if (data.type === 'VEEVEE_MAIN_WORLD_TELEMETRY' && data.payload && !isVeeVeePage()) {
             safeSet({ veeveeTelemetry: Object.assign({}, data.payload, { timestamp: Date.now() }) });
+            if (!data.payload.paused && data.payload.duration > 60) lastPlayingAt = Date.now();
+            updatePill();
         }
     });
 
@@ -2571,6 +2658,16 @@
                 window.postMessage({ type: 'VEEVEE_MAIN_WORLD_EXEC', cmd: changes.veeveeCommand.newValue }, '*');
             }
 
+            if (changes.veeveeTogState && !isVeeVeePage()) {
+                togState = changes.veeveeTogState.newValue || null;
+                updatePill();
+            }
+
+            // A movie tab asked to come back and share it
+            if (changes.veeveeFocusShare && changes.veeveeFocusShare.newValue && isVeeVeePage()) {
+                window.postMessage({ type: 'VEEVEE_FOCUS_SHARE', host: changes.veeveeFocusShare.newValue.host || '' }, '*');
+            }
+
             // Telemetry -> TogOtter tab
             if (changes.veeveeTelemetry && changes.veeveeTelemetry.newValue && isVeeVeePage()) {
                 window.postMessage({ type: 'VEEVEE_EXTENSION_TELEMETRY', telemetry: changes.veeveeTelemetry.newValue }, '*');
@@ -2578,6 +2675,25 @@
         });
     } catch (e) {}
 })();
+`;
+
+        const EXTENSION_BACKGROUND_JS = `// TogOtter Watch Party Bridge v5.2 - Background (brings you back to the TogOtter tab)
+chrome.runtime.onMessage.addListener(function (msg, sender) {
+    if (!msg || typeof msg !== 'object' || !sender || !sender.tab) return;
+    if (msg.type === 'togotter-here') {
+        // the TogOtter tab says where it is
+        chrome.storage.local.set({ veeveeTogTab: { tabId: sender.tab.id, windowId: sender.tab.windowId, at: Date.now() } });
+    } else if (msg.type === 'togotter-focus') {
+        // a movie tab asks to go back to TogOtter to share it
+        chrome.storage.local.get('veeveeTogTab', function (res) {
+            var t = res && res.veeveeTogTab;
+            if (!t) return;
+            try { chrome.tabs.update(t.tabId, { active: true }); } catch (e) {}
+            try { chrome.windows.update(t.windowId, { focused: true }); } catch (e) {}
+            chrome.storage.local.set({ veeveeFocusShare: { at: Date.now(), host: String(msg.host || '').slice(0, 80) } });
+        });
+    }
+});
 `;
 
         function downloadTextFile(filename, content) {
@@ -2599,6 +2715,7 @@
                     zip.file('manifest.json', EXTENSION_MANIFEST_JSON);
                     zip.file('content.js', EXTENSION_CONTENT_JS);
                     zip.file('page-bridge.js', EXTENSION_PAGE_BRIDGE_JS);
+                    zip.file('background.js', EXTENSION_BACKGROUND_JS);
 
                     const blob = await zip.generateAsync({ type: 'blob' });
                     const url = URL.createObjectURL(blob);
@@ -2618,7 +2735,8 @@
             downloadTextFile('manifest.json', EXTENSION_MANIFEST_JSON);
             setTimeout(() => downloadTextFile('content.js', EXTENSION_CONTENT_JS), 350);
             setTimeout(() => downloadTextFile('page-bridge.js', EXTENSION_PAGE_BRIDGE_JS), 700);
-            showToast('Downloaded all 3 extension files!', 'success');
+            setTimeout(() => downloadTextFile('background.js', EXTENSION_BACKGROUND_JS), 1050);
+            showToast('Downloaded all 4 extension files!', 'success');
         }
 
         window.veeveeOpenExtensionModal = function() {
@@ -3044,9 +3162,73 @@
             applyVodTelemetry(tel, true);
         }
 
+        // ---------- "Your movie is playing in another tab - show it to everyone" ----------
+        // The movie tab has to be picked once in Chrome's dialog (browsers never share a tab silently),
+        // so as soon as the extension sees a movie playing we offer that one click right here.
+        function findPlayingVodSource() {
+            const now = Date.now();
+            let best = null;
+            for (const [id, s] of state.vodSources.entries()) {
+                const t = s.tel || {};
+                if (now - s.seenAt > 6000 || !(Number(t.duration) > 60)) continue;
+                if (!best || (!t.paused && best.tel.paused) || s.seenAt > best.seenAt) best = { id, tel: t, seenAt: s.seenAt };
+            }
+            return best;
+        }
+
+        function updateShareMoviePrompt() {
+            const el = document.getElementById('share-movie-prompt');
+            if (!el) return;
+            const src = state.roomId && !state.isSharingScreen && state.stageMode === 'none' ? findPlayingVodSource() : null;
+            const show = !!src && (!src.tel.paused || state.shareFocusRequestedAt > Date.now() - 15000) &&
+                !(state.sharePromptDismissedFor === src.id && Date.now() - state.sharePromptDismissedAt < 120000);
+            el.classList.toggle('hidden', !show);
+            if (!show) return;
+            const platform = VOD_PLATFORMS.find(p => p.hostRe.test(src.tel.hostname || '')) || null;
+            const name = platform ? platform.name : 'Your movie';
+            state.sharePromptSourceId = src.id;
+            state.sharePromptPlatformId = platform ? platform.id : null;
+            document.getElementById('smp-site').textContent = name;
+            document.getElementById('smp-site2').textContent = platform ? platform.name : 'the movie tab';
+            const badge = document.getElementById('smp-badge');
+            badge.textContent = platform ? platform.badge : '▶';
+            badge.style.background = platform ? platform.color : '#C084FC';
+        }
+        setInterval(updateShareMoviePrompt, 1000);
+
+        // tell the extension whether we are in a room and already showing a movie (for its button in the movie tab)
+        setInterval(() => {
+            window.postMessage({ type: 'VEEVEE_TOGOTTER_STATE', inRoom: !!state.roomId, sharing: !!state.isSharingScreen || state.stageMode !== 'none' }, '*');
+        }, 3000);
+
+        bindEvent('btn-smp-share', 'click', () => {
+            const platform = state.sharePromptPlatformId ? getPlatformById(state.sharePromptPlatformId) : null;
+            document.getElementById('share-movie-prompt').classList.add('hidden');
+            if (platform) state.selectedPlatformName = platform.name;
+            startScreenShare(platform ? `${platform.name} • ${state.username}` : `${state.username}'s Screen`, platform ? platform.id : null);
+        });
+        bindEvent('btn-smp-later', 'click', () => {
+            state.sharePromptDismissedFor = state.sharePromptSourceId;
+            state.sharePromptDismissedAt = Date.now();
+            document.getElementById('share-movie-prompt').classList.add('hidden');
+        });
+
         window.addEventListener('message', (event) => {
             if (event.source !== window) return;
             if (!event.data || typeof event.data !== 'object') return;
+
+            if (event.data.type === 'VEEVEE_FOCUS_SHARE') {
+                // "Show this movie on TogOtter" was clicked in the movie tab
+                state.shareFocusRequestedAt = Date.now();
+                state.sharePromptDismissedFor = null;
+                updateShareMoviePrompt();
+                const el = document.getElementById('share-movie-prompt');
+                if (el && !el.classList.contains('hidden')) {
+                    el.classList.remove('smp-pulse'); void el.offsetWidth; el.classList.add('smp-pulse');
+                } else if (state.isSharingScreen || state.stageMode !== 'none') {
+                    showToast('Something is already playing here. Use the platform bar at the bottom of the movie to switch to your tab.', 'info');
+                }
+            }
 
             if (event.data.type === 'VEEVEE_EXTENSION_READY') {
                 markExtensionActive(event.data.version || '5.0');
@@ -6354,7 +6536,7 @@
                 if (dom.step2CaptureBox) {
                     dom.step2CaptureBox.classList.add('ring-2', 'ring-cozy-mint');
                 }
-                showToast(`Opened ${platformName} in a new tab! Start your movie there, then come back and click Step 2.`, 'success');
+                showToast(`Opened ${platformName} in a new tab. Start your movie there - a "Show this movie on TogOtter" button will appear at the top of it.`, 'success');
             });
         });
 
