@@ -1365,9 +1365,6 @@
                     <button type="button" id="btn-toggle-sfx" class="dock-btn text-cozy-lavender" title="Chat Notification Sounds On/Off" aria-label="Notification sounds">
                         <i data-lucide="bell" class="w-4 h-4"></i>
                     </button>
-                    <button type="button" id="btn-stage-laser" class="dock-btn" title="Laser Pointer (Highlight things on the video for friends)" aria-label="Laser pointer">
-                        <i data-lucide="wand-2" class="w-4 h-4"></i>
-                    </button>
                     <button type="button" id="btn-stage-pip" class="dock-btn" title="Picture-in-Picture Mode" aria-label="Picture in picture">
                         <i data-lucide="picture-in-picture-2" class="w-4 h-4"></i>
                     </button>
@@ -1681,7 +1678,6 @@
             streamSourceLabel: document.getElementById('stream-source-label'),
             vodSyncBadge: document.getElementById('vod-sync-badge'),
             btnUnmuteStage: document.getElementById('btn-unmute-stage'),
-            btnStageLaser: document.getElementById('btn-stage-laser'),
             bottomDock: document.getElementById('bottom-dock'),
             btnStagePip: document.getElementById('btn-stage-pip'),
             stageOverlayControls: document.getElementById('stage-overlay-controls'),
@@ -6415,7 +6411,7 @@ if (chrome.action && chrome.action.onClicked) {
             if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && !(e.target.closest && e.target.closest('.sound-anchor'))) setSoundPopover(false);
         });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSoundPopover(false); });
-        bindEvent('tool-laser', 'click', () => { if (dom.btnStageLaser) dom.btnStageLaser.click(); refreshCardStates(); });
+        bindEvent('tool-laser', 'click', () => { toggleLaser(); refreshCardStates(); });
 
         function refreshCardStates() {
             const laser = document.getElementById('tool-laser');
@@ -6587,13 +6583,12 @@ if (chrome.action && chrome.action.onClicked) {
         });
 
         // Laser Pointer & Picture-in-Picture
-        bindEvent(dom.btnStageLaser, 'click', () => {
+        // Laser pointer: the wand next to "Room Chat" is its only button
+        function toggleLaser() {
             state.laserActive = !state.laserActive;
-            dom.btnStageLaser.classList.toggle('bg-cozy-pink', state.laserActive);
-            dom.btnStageLaser.classList.toggle('text-slate-950', state.laserActive);
             dom.stageContainer.classList.toggle('cursor-crosshair', state.laserActive);
             showToast(state.laserActive ? 'Laser Pointer ON! Move your mouse over the movie.' : 'Laser Pointer OFF.', 'info');
-        });
+        }
 
         bindEvent(dom.btnStagePip, 'click', async () => {
             try {
