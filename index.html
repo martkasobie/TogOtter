@@ -494,6 +494,19 @@
             body:not(.immersive-fullscreen) #bottom-dock .reaction-btn { width: 32px; height: 32px; }
             body:not(.immersive-fullscreen) #bottom-dock .reaction-btn img { width: 28px; height: 28px; }
         }
+        /* ==================== "Movie playing in another tab" prompt ==================== */
+        #share-movie-prompt { position: absolute; inset: 0; z-index: 32; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(19,17,28,.78); backdrop-filter: blur(6px); }
+        #share-movie-prompt.hidden { display: none; }
+        .smp-card { max-width: 420px; width: 100%; text-align: center; padding: 22px 22px 16px; border-radius: 24px; background: #1C1929; border: 1px solid #352F4B; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+        .smp-badge { width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font: 800 18px/1 'Quicksand', sans-serif; color: #fff; background: #E50914; }
+        .smp-title { font: 700 18px/1.3 'Quicksand', sans-serif; color: #fff; }
+        .smp-sub { margin-top: 6px; font-size: 13px; color: #B8AECF; }
+        .smp-btn { margin-top: 16px; width: 100%; padding: 14px 18px; border-radius: 16px; font-weight: 800; font-size: 15px; color: #13111C; background: linear-gradient(90deg,#F472B6,#C084FC); cursor: pointer; box-shadow: 0 0 25px -5px rgba(244,114,182,.6); }
+        .smp-btn:hover { filter: brightness(1.05); }
+        .smp-help { margin-top: 10px; font-size: 12px; color: #B8AECF; line-height: 1.4; }
+        .smp-later { margin-top: 8px; font-size: 12px; color: #8E84A8; cursor: pointer; text-decoration: underline; }
+        #share-movie-prompt.smp-pulse .smp-btn { animation: smpPulse 1s ease-in-out 3; }
+        @keyframes smpPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
         /* ==================== RIGHT COLUMN CARDS ==================== */
         .tool-btn { height: 58px; border-radius: 14px; background: #252136; color: #F6F1FC; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: background-color .15s ease; }
         .tool-btn:hover { background: #352F4B; }
@@ -609,7 +622,7 @@
                     </div>
                     <div>
                         <span id="lobby-ext-title" class="text-xs font-bold text-white block">Netflix / Disney+ / Max / Prime Bridge</span>
-                        <span id="lobby-ext-sub" class="text-xs text-amber-200">Install v5.2 .ZIP for all-platform sync & languages!</span>
+                        <span id="lobby-ext-sub" class="text-xs text-amber-200">Install v5.3 .ZIP for all-platform sync & languages!</span>
                     </div>
                 </div>
                 <button type="button" id="btn-lobby-install-ext" onclick="window.veeveeOpenExtensionModal()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0 shadow-lg transition cursor-pointer">
@@ -698,9 +711,9 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded-full bg-cozy-mint/20 text-cozy-mint border border-cozy-mint/40 text-xs font-bold uppercase">All-Platform Audio & CC • v5.2</span>
+                            <span class="px-2 py-0.5 rounded-full bg-cozy-mint/20 text-cozy-mint border border-cozy-mint/40 text-xs font-bold uppercase">All-Platform Audio & CC • v5.3</span>
                         </div>
-<h3 class="font-display text-xl font-bold text-white mt-1">Install TogOtter Watch Party Bridge v5.2</h3>
+<h3 class="font-display text-xl font-bold text-white mt-1">Install TogOtter Watch Party Bridge v5.3</h3>
                     </div>
                 </div>
                 <button type="button" id="btn-close-extension-modal" onclick="window.veeveeCloseExtensionModal()" class="p-2 rounded-xl bg-cozy-panel hover:bg-cozy-border text-slate-400 hover:text-white transition cursor-pointer">
@@ -709,7 +722,7 @@
             </div>
 
             <p class="text-xs text-slate-300 leading-relaxed mb-4">
-                Version 5.2 unlocks <strong>Start / Pause / Seekbar</strong> AND <strong>Audio Language & Subtitle (CC) switching</strong> across <strong>Netflix, Disney+, HBO Max, Prime Video, and YouTube</strong> directly from TogOtter:
+                Version 5.3 unlocks <strong>Start / Pause / Seekbar</strong> AND <strong>Audio Language & Subtitle (CC) switching</strong> across <strong>Netflix, Disney+, HBO Max, Prime Video, and YouTube</strong> directly from TogOtter:
             </p>
 
             <div class="space-y-3.5 text-xs text-slate-300 leading-relaxed">
@@ -717,11 +730,11 @@
                 <div class="p-4 rounded-2xl bg-cozy-bg/95 border border-cozy-pink/40">
                     <p class="font-bold text-cozy-pink mb-2.5 flex items-center gap-1.5">
                         <i data-lucide="package-check" class="w-4 h-4"></i>
-                        <span>Step 1: Download the Complete v5.2 Extension Package (.ZIP)</span>
+                        <span>Step 1: Download the Complete v5.3 Extension Package (.ZIP)</span>
                     </p>
                     <button type="button" id="btn-download-zip-ext" onclick="window.veeveeDownloadZip()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-cozy-pink to-cozy-lavender text-slate-950 font-bold text-xs shadow-glow-pink flex items-center justify-center gap-2 hover:opacity-95 transition mb-2.5 cursor-pointer">
                         <i data-lucide="download" class="w-4 h-4 stroke-[2.5]"></i>
-                        <span>Download Complete Extension (togotter-bridge-v5.2.zip)</span>
+                        <span>Download Complete Extension (togotter-bridge-v5.3.zip)</span>
                     </button>
                     <div class="grid grid-cols-3 gap-2 pt-1">
                         <button type="button" id="btn-download-manifest" onclick="window.veeveeDownloadSingle('manifest')" class="py-1.5 px-2.5 rounded-xl bg-cozy-panel hover:bg-cozy-border text-slate-300 border border-cozy-border font-semibold text-xs flex items-center justify-center gap-1 transition cursor-pointer">
@@ -752,8 +765,8 @@
                     </div>
                     <ol class="list-decimal list-inside space-y-1.5 text-slate-300 text-xs">
                         <li>Open <code class="text-cozy-mint bg-cozy-panel px-1.5 py-0.5 rounded font-mono">chrome://extensions</code> in a new tab and enable <strong>Developer mode</strong> (top-right).</li>
-                        <li><strong>Unzip</strong> <code class="text-cozy-pink">togotter-bridge-v5.2.zip</code> into your extension folder, then click <strong>Load unpacked</strong> (or click the reload icon on your existing TogOtter extension).</li>
-                        <li>Refresh your open Disney+, Max, Prime Video, or Netflix tab once so v5.2 connects!</li>
+                        <li><strong>Unzip</strong> <code class="text-cozy-pink">togotter-bridge-v5.3.zip</code> into your extension folder, then click <strong>Load unpacked</strong> (or click the reload icon on your existing TogOtter extension).</li>
+                        <li>Refresh your open Disney+, Max, Prime Video, or Netflix tab once so v5.3 connects!</li>
                     </ol>
                 </div>
 
@@ -968,7 +981,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <span class="text-xs font-bold uppercase tracking-wider text-cozy-pink flex items-center gap-1.5">
                         <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-                        Option 2: Netflix, Disney+, Max, Prime Video (Universal v5.2 Bridge)
+                        Option 2: Netflix, Disney+, Max, Prime Video (Universal v5.3 Bridge)
                     </span>
                     <button type="button" id="extension-status-badge" onclick="window.veeveeOpenExtensionModal()" class="text-xs px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-400 hover:text-slate-950 text-amber-300 border border-amber-400/50 font-bold flex items-center gap-1.5 transition cursor-pointer shadow-sm">
                         <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -977,7 +990,7 @@
                 </div>
                 <p class="text-xs text-slate-400 mb-3 leading-relaxed">
                     <strong>Step 1:</strong> Click a platform below — it opens in a normal adjacent tab where you can log in and start your movie.<br>
-                    <strong>Step 2:</strong> Return to this TogOtter tab and click the green button below. With the v5.2 Bridge extension installed, <strong>Start / Pause / Seekbar / Audio Language / Subtitles</strong> work directly from the TogOtter screen across all 4 platforms!
+                    <strong>Step 2:</strong> Return to this TogOtter tab and click the green button below. With the v5.3 Bridge extension installed, <strong>Start / Pause / Seekbar / Audio Language / Subtitles</strong> work directly from the TogOtter screen across all 4 platforms!
                 </p>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
@@ -1050,7 +1063,7 @@
                     <p class="text-xs text-slate-400">Hover near the <strong>bottom edge</strong> of the movie for all playback controls (Start/Pause, Seekbar, Volume, Audio & Subtitles, Watch Hub, Stop Stream). Hover near the <strong>top edge</strong> in Full Screen for Social & Hardware controls (Mic, Cam, Emojis, Laser, PiP, Exit Full).</p>
                 </div>
                 <div class="p-3 rounded-2xl bg-cozy-bg/80 border border-cozy-border">
-                    <p class="font-semibold text-cozy-lavender mb-1">2. Audio & Subtitles Across All Platforms (v5.2)</p>
+                    <p class="font-semibold text-cozy-lavender mb-1">2. Audio & Subtitles Across All Platforms (v5.3)</p>
                     <p class="text-xs text-slate-400">Click <strong>Audio & Subtitles (CC)</strong> on the bottom video bar, then click <strong>Scan Platform Languages</strong> to remotely switch audio/subtitles on Netflix, Disney+, HBO Max, or Prime Video, or upload your own <code>.srt</code> file!</p>
                 </div>
                 <div class="p-3 rounded-2xl bg-cozy-bg/80 border border-cozy-border">
@@ -1103,9 +1116,9 @@
                 <i data-lucide="download" class="w-4 h-4"></i>
                 <span class="hidden sm:inline">Install App</span>
             </button>
-            <button type="button" id="btn-open-extension-top" onclick="window.veeveeOpenExtensionModal()" class="ext-entry hidden px-3 py-2 rounded-2xl bg-amber-400/20 hover:bg-amber-400 hover:text-slate-950 border border-amber-400/50 text-amber-300 text-xs font-bold items-center gap-1.5 transition shadow-sm cursor-pointer" title="Download 1-Click .ZIP Chrome Extension v5.2">
+            <button type="button" id="btn-open-extension-top" onclick="window.veeveeOpenExtensionModal()" class="ext-entry hidden px-3 py-2 rounded-2xl bg-amber-400/20 hover:bg-amber-400 hover:text-slate-950 border border-amber-400/50 text-amber-300 text-xs font-bold items-center gap-1.5 transition shadow-sm cursor-pointer" title="Download 1-Click .ZIP Chrome Extension v5.3">
                 <i data-lucide="puzzle" class="w-4 h-4"></i>
-                <span id="top-ext-label">Install Extension v5.2</span>
+                <span id="top-ext-label">Install Extension v5.3</span>
             </button>
 
             <select id="select-stream-quality" class="hidden 2xl:block bg-cozy-card border border-cozy-border text-slate-200 text-xs rounded-2xl px-3 py-2 focus:outline-none focus:border-cozy-pink cursor-pointer" title="Screen Share Quality">
@@ -1178,7 +1191,7 @@
                 <div id="stream-live-badge" class="hidden absolute top-4 left-4 z-30 items-center gap-2 px-3 py-1.5 rounded-2xl bg-black/75 backdrop-blur-md border border-white/10 text-xs">
                     <span class="w-2 h-2 rounded-full bg-rose-500 pulse-dot"></span>
                     <span id="stream-source-label" class="font-semibold text-white">LIVE</span>
-                    <span id="vod-sync-badge" class="hidden px-2 py-0.5 rounded-full bg-cozy-mint/20 text-cozy-mint text-xs font-bold">VOD Bridge v5.2 Active</span>
+                    <span id="vod-sync-badge" class="hidden px-2 py-0.5 rounded-full bg-cozy-mint/20 text-cozy-mint text-xs font-bold">VOD Bridge v5.3 Active</span>
                 </div>
 
                 <!-- Guest Autoplay Unmute Prompt (Only appears if browser blocks initial audio) -->
@@ -1188,6 +1201,17 @@
                 </button>
 
                 <!-- ==================== BOTTOM HOVER ZONE: DEDICATED MOVIE PLAYBACK & STREAM CONTROLS ==================== -->
+                <!-- A movie is playing in another tab and nobody shows it yet: one click to share it -->
+                <div id="share-movie-prompt" class="hidden" role="dialog" aria-live="polite">
+                    <div class="smp-card">
+                        <div id="smp-badge" class="smp-badge">N</div>
+                        <div class="smp-title"><span id="smp-site">Netflix</span> is playing in another tab</div>
+                        <div class="smp-sub">Show it here so everyone in the room watches it with you.</div>
+                        <button type="button" id="btn-smp-share" class="smp-btn">Show it to everyone</button>
+                        <div class="smp-help">Chrome asks which tab to share: pick <b id="smp-site2">Netflix</b> and keep <b>"Also share tab audio"</b> on.</div>
+                        <button type="button" id="btn-smp-later" class="smp-later">Not now</button>
+                    </div>
+                </div>
                 <div id="stage-controls-hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>Move to the bottom for movie controls</div>
                 <div id="stage-overlay-controls" class="hidden absolute bottom-4 left-4 right-12 z-30 flex-col gap-2.5 px-4 py-3 rounded-2xl bg-black/85 backdrop-blur-xl border border-white/15 shadow-2xl">
 
@@ -1287,7 +1311,7 @@
                             <i data-lucide="film" class="w-10 h-10 text-cozy-pink"></i>
                         </div>
                         <span class="absolute -bottom-1 -right-1 px-2 py-0.5 rounded-full text-xs font-bold bg-cozy-mint text-slate-950">
-                            v5.2 All-VOD + CC
+                            v5.3 All-VOD + CC
                         </span>
                     </div>
 
@@ -1305,7 +1329,7 @@
                         </button>
                         <button type="button" id="btn-hero-extension" onclick="window.veeveeOpenExtensionModal()" class="ext-entry px-4 py-3 rounded-2xl bg-amber-400/20 hover:bg-amber-400 hover:text-slate-950 text-amber-300 border border-amber-400/50 font-bold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer">
                             <i data-lucide="puzzle" class="w-4 h-4"></i>
-                            <span>Install VOD Extension v5.2 (.ZIP)</span>
+                            <span>Install VOD Extension v5.3 (.ZIP)</span>
                         </button>
                         <button type="button" id="btn-hero-share" class="needs-screen-share px-4 py-3 rounded-2xl bg-cozy-panel hover:bg-cozy-border text-white border border-cozy-border font-semibold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer">
                             <i data-lucide="monitor-up" class="w-4 h-4 text-cozy-pink"></i>
@@ -1706,16 +1730,19 @@
             selectMicDevice: document.getElementById('select-mic-device')
         };
 
-        // ==================== CHROME EXTENSION v5.2 (ALL-PLATFORM AUDIO/SUBTITLES DOM + SHADOW-DOM + CADMIUM ENGINE) ====================
+        // ==================== CHROME EXTENSION v5.3 (ALL-PLATFORM AUDIO/SUBTITLES DOM + SHADOW-DOM + CADMIUM ENGINE) ====================
 
         const EXTENSION_MANIFEST_JSON = JSON.stringify({
             "manifest_version": 3,
             "name": "TogOtter Watch Party Bridge",
-            "version": "5.2",
-            "description": "Universal VOD Bridge v5.2 for TogOtter Watch Party (Netflix Cadmium API + Disney+, HBO Max, Prime Video audio/subtitle menus, tab-targeted control).",
+            "version": "5.3",
+            "description": "Universal VOD Bridge v5.3 for TogOtter Watch Party (Netflix Cadmium API + Disney+, HBO Max, Prime Video audio/subtitle menus, tab-targeted control).",
             "permissions": [
                 "storage"
             ],
+            "background": {
+                "service_worker": "background.js"
+            },
             "content_scripts": [
                 {
                     "matches": [
@@ -1741,7 +1768,7 @@
             ]
         }, null, 2) + '\n';
 
-        const EXTENSION_PAGE_BRIDGE_JS = `// TogOtter Watch Party Bridge v5.2 - Universal VOD Engine (MAIN world)
+        const EXTENSION_PAGE_BRIDGE_JS = `// TogOtter Watch Party Bridge v5.3 - Universal VOD Engine (MAIN world)
 // Netflix Cadmium API + Disney+ / Max / Prime Video (DOM + Shadow-DOM audio & subtitle menus)
 (function () {
     'use strict';
@@ -2477,7 +2504,7 @@
             payload.sourceId = SOURCE_ID;
             payload.hostname = HOST;
             payload.title = String(document.title || '').slice(0, 80);
-            payload.bridgeVersion = '5.2';
+            payload.bridgeVersion = '5.3';
             window.postMessage({ type: 'VEEVEE_MAIN_WORLD_TELEMETRY', payload: payload }, '*');
         } catch (e) {}
     }
@@ -2506,14 +2533,14 @@
 })();
 `;
 
-        const EXTENSION_CONTENT_JS = `// TogOtter Watch Party Bridge v5.2 - Isolated Content Script (relay between TogOtter tab and streaming tab)
+        const EXTENSION_CONTENT_JS = `// TogOtter Watch Party Bridge v5.3 - Isolated Content Script (relay between TogOtter tab and streaming tab)
 (function () {
     'use strict';
     if (window.__veeveeContentLoaded) return;
     window.__veeveeContentLoaded = true;
 
     var VERSION = (function () {
-        try { return chrome.runtime.getManifest().version; } catch (e) { return '5.2'; }
+        try { return chrome.runtime.getManifest().version; } catch (e) { return '5.3'; }
     })();
 
     function isVeeVeePage() {
@@ -2538,6 +2565,61 @@
 
     announce();
 
+    function tellBackground(msg) {
+        if (!extensionAlive()) return;
+        try {
+            var r = chrome.runtime.sendMessage(msg);
+            if (r && typeof r.catch === 'function') r.catch(function () {});
+        } catch (e) {}
+    }
+
+    // ---------- TogOtter tab: say where it is ----------
+    if (isVeeVeePage()) {
+        tellBackground({ type: 'togotter-here' });
+        setInterval(function () { tellBackground({ type: 'togotter-here' }); }, 15000);
+    }
+
+    // ---------- Movie tab: "Show this on TogOtter" button while the movie plays and nobody shares it ----------
+    var pill = null;
+    var pillClosed = false;
+    var lastPlayingAt = 0;
+    var togState = null;
+    function pillParent() { return document.fullscreenElement || document.body; }
+    function ensurePill() {
+        if (pill) return pill;
+        pill = document.createElement('button');
+        pill.type = 'button';
+        pill.setAttribute('aria-label', 'Show this movie on TogOtter');
+        pill.style.cssText = 'position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:10px;' +
+            'padding:12px 20px;border:0;border-radius:999px;cursor:pointer;font:700 15px/1.2 system-ui,sans-serif;color:#13111C;text-align:left;' +
+            'background:linear-gradient(90deg,#F472B6,#C084FC);box-shadow:0 10px 30px rgba(0,0,0,.45);';
+        pill.innerHTML = '<span style="font-size:18px">&#9654;</span><span>Show this movie on TogOtter<br><span style="font-weight:600;font-size:12px;opacity:.8">Click, then pick this tab once</span></span>' +
+            '<span data-close="1" style="margin-left:6px;font-size:20px;opacity:.7" title="Hide">&times;</span>';
+        pill.addEventListener('click', function (e) {
+            if (e.target && e.target.getAttribute && e.target.getAttribute('data-close')) { pillClosed = true; pill.remove(); return; }
+            tellBackground({ type: 'togotter-focus', host: location.hostname });
+        });
+        return pill;
+    }
+    function updatePill() {
+        if (isVeeVeePage()) return;
+        var now = Date.now();
+        var show = !pillClosed && togState && now - togState.at < 20000 && togState.inRoom && !togState.sharing && now - lastPlayingAt < 4000;
+        if (show) {
+            var el = ensurePill();
+            if (el.parentNode !== pillParent()) pillParent().appendChild(el);
+        } else if (pill && pill.parentNode) {
+            pill.remove();
+        }
+    }
+    if (!isVeeVeePage()) {
+        try {
+            chrome.storage.local.get('veeveeTogState', function (res) { togState = (res && res.veeveeTogState) || null; updatePill(); });
+        } catch (e) {}
+        document.addEventListener('fullscreenchange', updatePill);
+        setInterval(updatePill, 1500);
+    }
+
     window.addEventListener('message', function (event) {
         if (event.source !== window) return;
         var data = event.data;
@@ -2556,9 +2638,14 @@
                 }
             });
         }
+        else if (data.type === 'VEEVEE_TOGOTTER_STATE' && isVeeVeePage()) {
+            safeSet({ veeveeTogState: { inRoom: !!data.inRoom, sharing: !!data.sharing, at: Date.now() } });
+        }
         // Streaming tab (page-bridge.js) -> extension
         else if (data.type === 'VEEVEE_MAIN_WORLD_TELEMETRY' && data.payload && !isVeeVeePage()) {
             safeSet({ veeveeTelemetry: Object.assign({}, data.payload, { timestamp: Date.now() }) });
+            if (!data.payload.paused && data.payload.duration > 60) lastPlayingAt = Date.now();
+            updatePill();
         }
     });
 
@@ -2571,6 +2658,16 @@
                 window.postMessage({ type: 'VEEVEE_MAIN_WORLD_EXEC', cmd: changes.veeveeCommand.newValue }, '*');
             }
 
+            if (changes.veeveeTogState && !isVeeVeePage()) {
+                togState = changes.veeveeTogState.newValue || null;
+                updatePill();
+            }
+
+            // A movie tab asked to come back and share it
+            if (changes.veeveeFocusShare && changes.veeveeFocusShare.newValue && isVeeVeePage()) {
+                window.postMessage({ type: 'VEEVEE_FOCUS_SHARE', host: changes.veeveeFocusShare.newValue.host || '' }, '*');
+            }
+
             // Telemetry -> TogOtter tab
             if (changes.veeveeTelemetry && changes.veeveeTelemetry.newValue && isVeeVeePage()) {
                 window.postMessage({ type: 'VEEVEE_EXTENSION_TELEMETRY', telemetry: changes.veeveeTelemetry.newValue }, '*');
@@ -2578,6 +2675,25 @@
         });
     } catch (e) {}
 })();
+`;
+
+        const EXTENSION_BACKGROUND_JS = `// TogOtter Watch Party Bridge v5.3 - Background (brings you back to the TogOtter tab)
+chrome.runtime.onMessage.addListener(function (msg, sender) {
+    if (!msg || typeof msg !== 'object' || !sender || !sender.tab) return;
+    if (msg.type === 'togotter-here') {
+        // the TogOtter tab says where it is
+        chrome.storage.local.set({ veeveeTogTab: { tabId: sender.tab.id, windowId: sender.tab.windowId, at: Date.now() } });
+    } else if (msg.type === 'togotter-focus') {
+        // a movie tab asks to go back to TogOtter to share it
+        chrome.storage.local.get('veeveeTogTab', function (res) {
+            var t = res && res.veeveeTogTab;
+            if (!t) return;
+            try { chrome.tabs.update(t.tabId, { active: true }); } catch (e) {}
+            try { chrome.windows.update(t.windowId, { focused: true }); } catch (e) {}
+            chrome.storage.local.set({ veeveeFocusShare: { at: Date.now(), host: String(msg.host || '').slice(0, 80) } });
+        });
+    }
+});
 `;
 
         function downloadTextFile(filename, content) {
@@ -2599,17 +2715,18 @@
                     zip.file('manifest.json', EXTENSION_MANIFEST_JSON);
                     zip.file('content.js', EXTENSION_CONTENT_JS);
                     zip.file('page-bridge.js', EXTENSION_PAGE_BRIDGE_JS);
+                    zip.file('background.js', EXTENSION_BACKGROUND_JS);
 
                     const blob = await zip.generateAsync({ type: 'blob' });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
-                    a.download = 'togotter-bridge-v5.2.zip';
+                    a.download = 'togotter-bridge-v5.3.zip';
                     document.body.appendChild(a);
                     a.click();
                     a.remove();
                     setTimeout(() => URL.revokeObjectURL(url), 1500);
-                    showToast('Downloaded togotter-bridge-v5.2.zip! Unzip it into your extension folder and reload in chrome://extensions', 'success');
+                    showToast('Downloaded togotter-bridge-v5.3.zip! Unzip it into your extension folder and reload in chrome://extensions', 'success');
                     return;
                 }
             } catch (err) {
@@ -2618,7 +2735,8 @@
             downloadTextFile('manifest.json', EXTENSION_MANIFEST_JSON);
             setTimeout(() => downloadTextFile('content.js', EXTENSION_CONTENT_JS), 350);
             setTimeout(() => downloadTextFile('page-bridge.js', EXTENSION_PAGE_BRIDGE_JS), 700);
-            showToast('Downloaded all 3 extension files!', 'success');
+            setTimeout(() => downloadTextFile('background.js', EXTENSION_BACKGROUND_JS), 1050);
+            showToast('Downloaded all 4 extension files!', 'success');
         }
 
         window.veeveeOpenExtensionModal = function() {
@@ -2647,13 +2765,13 @@
         window.veeveeDownloadSingle = function(which) {
             if (which === 'manifest') {
                 downloadTextFile('manifest.json', EXTENSION_MANIFEST_JSON);
-                showToast('Downloaded manifest.json (v5.2)!', 'success');
+                showToast('Downloaded manifest.json (v5.3)!', 'success');
             } else if (which === 'content') {
                 downloadTextFile('content.js', EXTENSION_CONTENT_JS);
-                showToast('Downloaded content.js (v5.2)!', 'success');
+                showToast('Downloaded content.js (v5.3)!', 'success');
             } else if (which === 'bridge') {
                 downloadTextFile('page-bridge.js', EXTENSION_PAGE_BRIDGE_JS);
-                showToast('Downloaded page-bridge.js (v5.2)!', 'success');
+                showToast('Downloaded page-bridge.js (v5.3)!', 'success');
             }
         };
 
@@ -2676,7 +2794,7 @@
             }, 300);
         };
 
-        const VEEVEE_EXT_VERSION = '5.2';
+        const VEEVEE_EXT_VERSION = '5.3';
         const VOD_REMOTE_ACTIONS = new Set(['play', 'pause', 'rewind', 'forward', 'seekTo', 'speed', 'setAudioTrack', 'setSubtitleTrack', 'skipIntro', 'scanTracks']);
         const VOD_STREAMING_HOST_RE = /netflix\.|disneyplus\.|(^|\.)max\.com$|hbomax\.|primevideo\.|amazon\./i;
 
@@ -3044,9 +3162,73 @@
             applyVodTelemetry(tel, true);
         }
 
+        // ---------- "Your movie is playing in another tab - show it to everyone" ----------
+        // The movie tab has to be picked once in Chrome's dialog (browsers never share a tab silently),
+        // so as soon as the extension sees a movie playing we offer that one click right here.
+        function findPlayingVodSource() {
+            const now = Date.now();
+            let best = null;
+            for (const [id, s] of state.vodSources.entries()) {
+                const t = s.tel || {};
+                if (now - s.seenAt > 6000 || !(Number(t.duration) > 60)) continue;
+                if (!best || (!t.paused && best.tel.paused) || s.seenAt > best.seenAt) best = { id, tel: t, seenAt: s.seenAt };
+            }
+            return best;
+        }
+
+        function updateShareMoviePrompt() {
+            const el = document.getElementById('share-movie-prompt');
+            if (!el) return;
+            const src = state.roomId && !state.isSharingScreen && state.stageMode === 'none' ? findPlayingVodSource() : null;
+            const show = !!src && (!src.tel.paused || state.shareFocusRequestedAt > Date.now() - 15000) &&
+                !(state.sharePromptDismissedFor === src.id && Date.now() - state.sharePromptDismissedAt < 120000);
+            el.classList.toggle('hidden', !show);
+            if (!show) return;
+            const platform = VOD_PLATFORMS.find(p => p.hostRe.test(src.tel.hostname || '')) || null;
+            const name = platform ? platform.name : 'Your movie';
+            state.sharePromptSourceId = src.id;
+            state.sharePromptPlatformId = platform ? platform.id : null;
+            document.getElementById('smp-site').textContent = name;
+            document.getElementById('smp-site2').textContent = platform ? platform.name : 'the movie tab';
+            const badge = document.getElementById('smp-badge');
+            badge.textContent = platform ? platform.badge : '▶';
+            badge.style.background = platform ? platform.color : '#C084FC';
+        }
+        setInterval(updateShareMoviePrompt, 1000);
+
+        // tell the extension whether we are in a room and already showing a movie (for its button in the movie tab)
+        setInterval(() => {
+            window.postMessage({ type: 'VEEVEE_TOGOTTER_STATE', inRoom: !!state.roomId, sharing: !!state.isSharingScreen || state.stageMode !== 'none' }, '*');
+        }, 3000);
+
+        bindEvent('btn-smp-share', 'click', () => {
+            const platform = state.sharePromptPlatformId ? getPlatformById(state.sharePromptPlatformId) : null;
+            document.getElementById('share-movie-prompt').classList.add('hidden');
+            if (platform) state.selectedPlatformName = platform.name;
+            startScreenShare(platform ? `${platform.name} • ${state.username}` : `${state.username}'s Screen`, platform ? platform.id : null);
+        });
+        bindEvent('btn-smp-later', 'click', () => {
+            state.sharePromptDismissedFor = state.sharePromptSourceId;
+            state.sharePromptDismissedAt = Date.now();
+            document.getElementById('share-movie-prompt').classList.add('hidden');
+        });
+
         window.addEventListener('message', (event) => {
             if (event.source !== window) return;
             if (!event.data || typeof event.data !== 'object') return;
+
+            if (event.data.type === 'VEEVEE_FOCUS_SHARE') {
+                // "Show this movie on TogOtter" was clicked in the movie tab
+                state.shareFocusRequestedAt = Date.now();
+                state.sharePromptDismissedFor = null;
+                updateShareMoviePrompt();
+                const el = document.getElementById('share-movie-prompt');
+                if (el && !el.classList.contains('hidden')) {
+                    el.classList.remove('smp-pulse'); void el.offsetWidth; el.classList.add('smp-pulse');
+                } else if (state.isSharingScreen || state.stageMode !== 'none') {
+                    showToast('Something is already playing here. Use the platform bar at the bottom of the movie to switch to your tab.', 'info');
+                }
+            }
 
             if (event.data.type === 'VEEVEE_EXTENSION_READY') {
                 markExtensionActive(event.data.version || '5.0');
@@ -6354,7 +6536,7 @@
                 if (dom.step2CaptureBox) {
                     dom.step2CaptureBox.classList.add('ring-2', 'ring-cozy-mint');
                 }
-                showToast(`Opened ${platformName} in a new tab! Start your movie there, then come back and click Step 2.`, 'success');
+                showToast(`Opened ${platformName} in a new tab. Start your movie there - a "Show this movie on TogOtter" button will appear at the top of it.`, 'success');
             });
         });
 
