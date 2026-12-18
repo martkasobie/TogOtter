@@ -1,4 +1,4 @@
-// TogOtter Watch Party Bridge v5.2 - Background (brings you back to the TogOtter tab)
+// TogOtter Watch Party Bridge v5.3 - Background (brings you back to the TogOtter tab)
 chrome.runtime.onMessage.addListener(function (msg, sender) {
     if (!msg || typeof msg !== 'object' || !sender || !sender.tab) return;
     if (msg.type === 'togotter-here') {
