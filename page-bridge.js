@@ -1,4 +1,4 @@
-// TogOtter Watch Party Bridge v5.1 - Universal VOD Engine (MAIN world)
+// TogOtter Watch Party Bridge v5.2 - Universal VOD Engine (MAIN world)
 // Netflix Cadmium API + Disney+ / Max / Prime Video (DOM + Shadow-DOM audio & subtitle menus)
 (function () {
     'use strict';
@@ -31,6 +31,7 @@
     var primeDuration = 0;
     var menuBusy = false;
     var lastCmdStamp = 0;
+    var playBlocked = false;   // true when we asked to play and the browser/site refused
     var tickCount = 0;
 
     // ---------- Capture Handle: lets TogOtter know exactly WHICH tab is being shared ----------
@@ -151,6 +152,47 @@
         } catch (e) {}
     }
 
+    // ---------- Play / pause that really happens ----------
+    // A command from the TogOtter tab sometimes does nothing (the player ignores it while this tab
+    // is in the background, or its own button state is out of step). Check the result and try the
+    // next way; if the browser still refuses to start sound without a click here, tell TogOtter.
+    var PLAY_BTN_SEL = '[data-uia="control-play-pause-play"], [data-uia="player-blocked-play"], [data-testid="player-ux-play-pause-button"], [data-testid*="play-pause" i], .atvwebplayersdk-playpause-button, .play-pause-icon, .toggle-play-pause, [class*="play-pause" i] button, button[class*="play-pause" i], button[aria-label="Play"], button[aria-label="Odtwórz"], button[aria-label="Abspielen"], button[aria-label="Wiedergabe"]';
+    var PAUSE_BTN_SEL = '[data-uia="control-play-pause-pause"], [data-testid="player-ux-play-pause-button"], [data-testid*="play-pause" i], .atvwebplayersdk-playpause-button, .play-pause-icon, .toggle-play-pause, [class*="play-pause" i] button, button[class*="play-pause" i], button[aria-label="Pause"], button[aria-label="Wstrzymaj"], button[aria-label="Pauza"]';
+    function setPlaying(wantPlay, isPausedFn, tryApi) {
+        var steps = [
+            function () { tryApi(); },
+            function () {
+                var v = getActiveMovieVideo();
+                if (!v) return;
+                try {
+                    var r = wantPlay ? v.play() : v.pause();
+                    if (r && typeof r.catch === 'function') r.catch(function () {});
+                } catch (e) {}
+            },
+            function () {
+                wakePlayerUi();
+                var btns = queryAllDeep(wantPlay ? PLAY_BTN_SEL : PAUSE_BTN_SEL);
+                var vis = btns.filter(isVisible);
+                var b = vis[0] || btns[0];
+                if (b) clickEl(b);
+            }
+        ];
+        var i = 0;
+        (function next() {
+            if (i >= steps.length) {
+                if (wantPlay) playBlocked = true;
+                postTelemetry();
+                return;
+            }
+            steps[i++]();
+            setTimeout(function () {
+                var paused = isPausedFn();
+                if (paused === !wantPlay) { if (wantPlay) playBlocked = false; postTelemetry(); return; }
+                next();
+            }, 600);
+        })();
+    }
+
     // ---------- Netflix (official Cadmium player API, DRM-safe) ----------
     function getNetflixPlayer() {
         try {
@@ -196,9 +238,14 @@
         if (!p) return;
         try {
             var dur = p.getDuration() || 0;
-            if (cmd.action === 'play') p.play();
-            else if (cmd.action === 'pause') p.pause();
-            else if (cmd.action === 'rewind' || cmd.action === 'forward') {
+            if (cmd.action === 'play' || cmd.action === 'pause') {
+                var wantPlay = cmd.action === 'play';
+                setPlaying(wantPlay, function () {
+                    var np = getNetflixPlayer() || p;
+                    try { return np.isPaused ? !!np.isPaused() : true; } catch (e) { return true; }
+                }, function () { try { if (wantPlay) p.play(); else p.pause(); } catch (e) {} });
+                return;
+            } else if (cmd.action === 'rewind' || cmd.action === 'forward') {
                 var off = (Number(cmd.value) || 10) * 1000 * (cmd.action === 'rewind' ? -1 : 1);
                 p.seek(Math.max(0, Math.min(dur || Infinity, p.getCurrentTime() + off)));
             } else if (cmd.action === 'seekTo' && typeof cmd.value === 'number') {
@@ -624,16 +671,18 @@
         }
         if (!v) return;
         try {
-            if (cmd.action === 'play') {
-                var pp = v.play();
-                if (pp && typeof pp.catch === 'function') {
-                    pp.catch(function () {
-                        var btns = queryAllDeep('[data-testid="player-ux-play-pause-button"], .atvwebplayersdk-playpause-button, .play-pause-icon, [aria-label="Play"], [aria-label="Odtwórz"]');
-                        if (btns.length) clickEl(btns[0]);
-                    });
-                }
-            } else if (cmd.action === 'pause') {
-                v.pause();
+            if (cmd.action === 'play' || cmd.action === 'pause') {
+                var wantPlay = cmd.action === 'play';
+                setPlaying(wantPlay, function () {
+                    var cur = getActiveMovieVideo() || v;
+                    return !!cur.paused;
+                }, function () {
+                    try {
+                        var r = wantPlay ? v.play() : v.pause();
+                        if (r && typeof r.catch === 'function') r.catch(function () {});
+                    } catch (e) {}
+                });
+                return;
             } else if (cmd.action === 'rewind' || cmd.action === 'forward') {
                 var off = (Number(cmd.value) || 10) * (cmd.action === 'rewind' ? -1 : 1);
                 seekGeneric(v, getEffectiveTimes(v).cur + off);
@@ -680,10 +729,12 @@
                     currentSubtitleId: cachedSubCurrent
                 };
             }
+            if (!payload.paused) playBlocked = false;
+            payload.playBlocked = playBlocked;
             payload.sourceId = SOURCE_ID;
             payload.hostname = HOST;
             payload.title = String(document.title || '').slice(0, 80);
-            payload.bridgeVersion = '5.1';
+            payload.bridgeVersion = '5.2';
             window.postMessage({ type: 'VEEVEE_MAIN_WORLD_TELEMETRY', payload: payload }, '*');
         } catch (e) {}
     }
