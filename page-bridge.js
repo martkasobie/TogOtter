@@ -1,4 +1,4 @@
-// TogOtter Watch Party Bridge v5.6 - Universal VOD Engine (MAIN world)
+// TogOtter Watch Party Bridge v5.7 - Universal VOD Engine (MAIN world)
 // Netflix Cadmium API + Disney+ / Max / Prime Video (DOM + Shadow-DOM audio & subtitle menus)
 (function () {
     'use strict';
@@ -309,18 +309,60 @@
         } catch (e) {}
     }
 
+    // Disney+, Max and others stream the movie in pieces, so <video> reports no real length (Infinity)
+    // and its clock may not match the movie. Their own progress bar knows both: read it from there.
+    var uiOffset = null;
+    var uiDuration = 0;
+    var uiCheckedAt = 0;
+    function calibrateFromPlayerUi(v) {
+        if (IS_PRIME || IS_NETFLIX) return;
+        var vd = v.duration;
+        if (isFinite(vd) && vd > 60 && vd < 86400) { uiOffset = null; uiDuration = 0; return; }   // the video knows its length
+        var now = Date.now();
+        if (now - uiCheckedAt < 900) return;
+        uiCheckedAt = now;
+        try {
+            var uiCur = NaN, uiDur = NaN;
+            // 1) the player's own slider (aria values are seconds on most sites)
+            var sliders = queryAllDeep('[role="slider"], progress-bar, [class*="progress" i][aria-valuemax]');
+            for (var i = 0; i < sliders.length; i++) {
+                var el = sliders[i];
+                var d = classStr(el) + ' ' + (attr(el, 'aria-label') || '');
+                if (/volume|g[lł]o[sś]no/i.test(d)) continue;
+                var mx = parseFloat(attr(el, 'aria-valuemax')), nw = parseFloat(attr(el, 'aria-valuenow'));
+                if (isFinite(mx) && mx > 60 && mx < 86400 && isFinite(nw) && nw >= 0 && nw <= mx) { uiDur = mx; uiCur = nw; break; }
+            }
+            // 2) an on-screen clock like "1:02:03 / 2:01:00"
+            if (!isFinite(uiDur)) {
+                var texts = queryAllDeep('[class*="time" i], [class*="clock" i], [data-testid*="time" i]');
+                for (var j = 0; j < texts.length && !isFinite(uiDur); j++) {
+                    var m = (texts[j].textContent || '').match(/(\d{1,2}(?::\d{1,2}){1,2})\s*\/\s*(\d{1,2}(?::\d{1,2}){1,2})/);
+                    if (m) { uiCur = parseClock(m[1]); uiDur = parseClock(m[2]); }
+                }
+            }
+            if (!isFinite(uiDur) || uiDur <= 60 || !isFinite(uiCur)) return;
+            var off = (v.currentTime || 0) - uiCur;
+            if (uiOffset === null || Math.abs(off - uiOffset) > 2) uiOffset = off;
+            uiDuration = uiDur;
+        } catch (e) {}
+    }
+
     function getEffectiveTimes(v) {
         calibratePrime(v);
+        calibrateFromPlayerUi(v);
         var cur = v.currentTime || 0;
         var dur = v.duration;
         if (IS_PRIME && primeOffset !== null) cur = Math.max(0, cur - primeOffset);
         if (IS_PRIME && primeDuration > 0) dur = primeDuration;
+        if (!IS_PRIME && uiDuration > 0) { dur = uiDuration; if (uiOffset !== null) cur = Math.max(0, cur - uiOffset); }
         if (!isFinite(dur) || isNaN(dur)) dur = 0;
         return { cur: cur, dur: dur };
     }
 
     function toVideoTime(contentSec) {
-        return (IS_PRIME && primeOffset !== null) ? contentSec + primeOffset : contentSec;
+        if (IS_PRIME && primeOffset !== null) return contentSec + primeOffset;
+        if (!IS_PRIME && uiDuration > 0 && uiOffset !== null) return contentSec + uiOffset;
+        return contentSec;
     }
 
     function clickProgressAt(frac) {
@@ -734,7 +776,7 @@
             payload.sourceId = SOURCE_ID;
             payload.hostname = HOST;
             payload.title = String(document.title || '').slice(0, 80);
-            payload.bridgeVersion = '5.6';
+            payload.bridgeVersion = '5.7';
             window.postMessage({ type: 'VEEVEE_MAIN_WORLD_TELEMETRY', payload: payload }, '*');
         } catch (e) {}
     }
