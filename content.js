@@ -1,11 +1,11 @@
-// TogOtter Watch Party Bridge v5.4 - Isolated Content Script (relay between TogOtter tab and streaming tab)
+// TogOtter Watch Party Bridge v5.5 - Isolated Content Script (relay between TogOtter tab and streaming tab)
 (function () {
     'use strict';
     if (window.__veeveeContentLoaded) return;
     window.__veeveeContentLoaded = true;
 
     var VERSION = (function () {
-        try { return chrome.runtime.getManifest().version; } catch (e) { return '5.4'; }
+        try { return chrome.runtime.getManifest().version; } catch (e) { return '5.5'; }
     })();
 
     function isVeeVeePage() {
@@ -44,45 +44,83 @@
         setInterval(function () { tellBackground({ type: 'togotter-here' }); }, 15000);
     }
 
-    // ---------- Movie tab: "Show this on TogOtter" button while the movie plays and nobody shares it ----------
+    // ---------- Movie tab: "Watch on TogOtter" button next to the player's own controls (like Teleparty) ----------
+    // Shows over the bottom-right of the movie, appears with the player controls (mouse move or pause)
+    // and stays hidden only while TogOtter is already showing a movie.
     var pill = null;
     var pillClosed = false;
-    var lastPlayingAt = 0;
+    var lastMouseAt = 0;
     var togState = null;
+    var lastTele = null;
+    function biggestVideo() {
+        var best = null, bestArea = 0;
+        var vids = document.querySelectorAll('video');
+        for (var i = 0; i < vids.length; i++) {
+            var r = vids[i].getBoundingClientRect();
+            var area = Math.max(0, r.width) * Math.max(0, r.height);
+            if (area > bestArea) { bestArea = area; best = vids[i]; }
+        }
+        if (!best) {
+            // Disney+ keeps its video inside a shadow root
+            var host = document.querySelector('disney-web-player, [class*="web-player" i]');
+            if (host) best = host;
+        }
+        return best;
+    }
     function pillParent() { return document.fullscreenElement || document.body; }
     function ensurePill() {
         if (pill) return pill;
-        pill = document.createElement('button');
-        pill.type = 'button';
-        pill.setAttribute('aria-label', 'Show this movie on TogOtter');
-        pill.style.cssText = 'position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:10px;' +
-            'padding:12px 20px;border:0;border-radius:999px;cursor:pointer;font:700 15px/1.2 system-ui,sans-serif;color:#13111C;text-align:left;' +
-            'background:linear-gradient(90deg,#F472B6,#C084FC);box-shadow:0 10px 30px rgba(0,0,0,.45);';
-        pill.innerHTML = '<span style="font-size:18px">&#9654;</span><span>Show this movie on TogOtter<br><span style="font-weight:600;font-size:12px;opacity:.8">Click, then pick this tab once</span></span>' +
-            '<span data-close="1" style="margin-left:6px;font-size:20px;opacity:.7" title="Hide">&times;</span>';
+        pill = document.createElement('div');
+        pill.setAttribute('role', 'group');
+        pill.style.cssText = 'position:fixed;z-index:2147483647;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;' +
+            'background:rgba(19,17,28,.86);box-shadow:0 8px 24px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);transition:opacity .25s ease;font:700 14px/1.1 system-ui,sans-serif;';
+        pill.innerHTML =
+            '<button type="button" data-go="1" aria-label="Watch this movie together on TogOtter" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;' +
+            'background:linear-gradient(90deg,#F472B6,#C084FC);color:#13111C;">' +
+            '<span style="width:22px;height:22px;border-radius:999px;background:#13111C;color:#F472B6;display:flex;align-items:center;justify-content:center;font-size:12px">&#9654;</span>' +
+            '<span>Watch on TogOtter</span></button>' +
+            '<button type="button" data-close="1" aria-label="Hide" title="Hide" style="all:unset;cursor:pointer;color:#B8AECF;font-size:18px;padding:4px 10px">&times;</button>';
         pill.addEventListener('click', function (e) {
-            if (e.target && e.target.getAttribute && e.target.getAttribute('data-close')) { pillClosed = true; pill.remove(); return; }
+            var t = e.target.closest ? e.target.closest('button') : null;
+            if (!t) return;
+            e.stopPropagation();
+            if (t.getAttribute('data-close')) { pillClosed = true; pill.remove(); return; }
             tellBackground({ type: 'togotter-focus', host: location.hostname });
-        });
+        }, true);
+        pill.addEventListener('mousemove', function () { lastMouseAt = Date.now(); });
         return pill;
+    }
+    function isMovie() {
+        // a real movie, not a muted preview: the bridge reports its length
+        return lastTele && Date.now() - lastTele.at < 6000 && lastTele.duration > 300;
     }
     function updatePill() {
         if (isVeeVeePage()) return;
-        var now = Date.now();
-        var show = !pillClosed && togState && now - togState.at < 20000 && togState.inRoom && !togState.sharing && now - lastPlayingAt < 4000;
-        if (show) {
-            var el = ensurePill();
-            if (el.parentNode !== pillParent()) pillParent().appendChild(el);
-        } else if (pill && pill.parentNode) {
-            pill.remove();
-        }
+        var sharingNow = togState && Date.now() - togState.at < 30000 && togState.sharing;
+        var v = isMovie() && !pillClosed && !sharingNow ? biggestVideo() : null;
+        if (!v) { if (pill && pill.parentNode) pill.remove(); return; }
+        var el = ensurePill();
+        if (el.parentNode !== pillParent()) pillParent().appendChild(el);
+        var r = v.getBoundingClientRect();
+        var right = Math.max(12, window.innerWidth - Math.min(window.innerWidth, r.right) + 24);
+        var bottom = Math.max(12, window.innerHeight - Math.min(window.innerHeight, r.bottom) + 120);   // just above the player's control bar
+        el.style.right = right + 'px';
+        el.style.bottom = bottom + 'px';
+        // visible together with the player controls: while the mouse moves, or when paused
+        var awake = Date.now() - lastMouseAt < 3500 || lastTele.paused;
+        el.style.opacity = awake ? '1' : '0';
+        el.style.pointerEvents = awake ? 'auto' : 'none';
     }
     if (!isVeeVeePage()) {
         try {
             chrome.storage.local.get('veeveeTogState', function (res) { togState = (res && res.veeveeTogState) || null; updatePill(); });
         } catch (e) {}
+        ['mousemove', 'pointermove', 'keydown', 'touchstart'].forEach(function (ev) {
+            document.addEventListener(ev, function () { lastMouseAt = Date.now(); updatePill(); }, { passive: true, capture: true });
+        });
         document.addEventListener('fullscreenchange', updatePill);
-        setInterval(updatePill, 1500);
+        window.addEventListener('resize', updatePill);
+        setInterval(updatePill, 500);
     }
 
     window.addEventListener('message', function (event) {
@@ -109,7 +147,7 @@
         // Streaming tab (page-bridge.js) -> extension
         else if (data.type === 'VEEVEE_MAIN_WORLD_TELEMETRY' && data.payload && !isVeeVeePage()) {
             safeSet({ veeveeTelemetry: Object.assign({}, data.payload, { timestamp: Date.now() }) });
-            if (!data.payload.paused && data.payload.duration > 60) lastPlayingAt = Date.now();
+            lastTele = { duration: Number(data.payload.duration) || 0, paused: !!data.payload.paused, at: Date.now() };
             updatePill();
         }
     });
