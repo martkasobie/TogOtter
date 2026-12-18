@@ -1423,7 +1423,7 @@
                     <button type="button" id="tool-laser" aria-pressed="false" class="tool-btn" title="Laser pointer: point at things on the movie"><i data-lucide="wand-2" class="w-4 h-4"></i><span>Laser</span></button>
                     <button type="button" id="tool-break" class="tool-btn" title="Pause for everyone for 5 minutes"><i data-lucide="coffee" class="w-4 h-4"></i><span>Break</span></button>
                     <button type="button" id="tool-moment" class="tool-btn" title="Save this moment on the timeline"><i data-lucide="bookmark" class="w-4 h-4"></i><span>Moment</span></button>
-                    <button type="button" id="tool-sync" class="tool-btn" title="Bring everyone to your playback position"><i data-lucide="refresh-cw" class="w-4 h-4"></i><span>Sync all</span></button>
+                    <button type="button" id="tool-sync" class="tool-btn" title="Everyone follows the host automatically. Click to bring everyone to your position now."><i data-lucide="refresh-cw" class="w-4 h-4"></i><span>Sync all</span></button>
                 </div>
             </div>
 
@@ -5630,6 +5630,7 @@ chrome.runtime.onMessage.addListener(function (msg, sender) {
                 case 'playhead': {
                     if (typeof data.t === 'number' && isFinite(data.t) && data.t >= 0) {
                         state.peerPlayheads.set(fromPeerId, { t: data.t, paused: !!data.paused, rate: Number(data.rate) || 1, at: Date.now() });
+                        if (fromPeerId === state.roomId) autoSyncToHost(data);
                     }
                     break;
                 }
@@ -6029,12 +6030,56 @@ chrome.runtime.onMessage.addListener(function (msg, sender) {
             pill.classList.toggle('sm:flex', !!worst);
             if (!worst) return;
             if (Math.abs(worst.d) < 1) {
-                text.textContent = 'Everyone in sync';
+                text.textContent = 'Everyone in sync · auto';
                 dot.className = 'w-2 h-2 rounded-full bg-cozy-mint shrink-0';
             } else {
                 const who = (state.participants.get(worst.peerId) || {}).username || 'Someone';
                 text.textContent = `${who} is ${Math.abs(worst.d).toFixed(1)} s ${worst.d < 0 ? 'behind' : 'ahead'} · Sync`;
                 dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+            }
+        }
+
+        // ---------- AUTO-SYNC: everyone follows the host's moment, all the time ----------
+        // YouTube and video links play a separate copy on every screen, so they slowly drift apart
+        // (buffering, slower internet, a late join). The host sends its position every second; each guest
+        // quietly catches up: a tiny speed-up / slow-down for small gaps, a jump for big ones.
+        function setLocalRate(rate) {
+            if (state.stageMode === 'url' && !dom.mainScreenVideo.classList.contains('hidden')) {
+                if (Math.abs(dom.mainScreenVideo.playbackRate - rate) > 0.001) dom.mainScreenVideo.playbackRate = rate;
+            }
+        }
+
+        function autoSyncToHost(data) {
+            if (state.isHost || !syncRelevant() || (state.breakUntil && Date.now() < state.breakUntil)) return;
+            const now = Date.now();
+            const base = state.stagePlaybackSpeed || 1;
+            // somebody just pressed play/pause/seek - let that settle first
+            if (now - (state.lastPlaybackCommandAt || 0) < 3000 || now - (state.lastAutoSyncSeekAt || 0) < 4000) {
+                setLocalRate(base);
+                return;
+            }
+            // play / pause out of step for a while (a lost message) -> follow the host
+            if (!!data.paused !== !!state.isStagePaused) {
+                if (!state.pauseMismatchSince) state.pauseMismatchSince = now;
+                if (now - state.pauseMismatchSince > 3500) {
+                    state.pauseMismatchSince = 0;
+                    toggleStagePlayPause(false);
+                }
+                return;
+            }
+            state.pauseMismatchSince = 0;
+            const hostT = data.t + (data.paused ? 0 : 0.15 * base);      // + a little for the message on its way
+            const drift = hostT - getCurrentPlaybackSeconds();            // > 0: I am behind
+            const gap = Math.abs(drift);
+            const bigGap = state.stageMode === 'youtube' ? 1.2 : 2;    // YouTube can't change speed finely: jump sooner
+            if (gap > bigGap) {
+                state.lastAutoSyncSeekAt = now;
+                setLocalRate(base);
+                seekStageVideo(hostT, false);
+            } else if (!data.paused && gap > 0.35 && state.stageMode === 'url') {
+                setLocalRate(base * (drift > 0 ? 1.08 : 0.93));          // catch up softly, nobody notices
+            } else {
+                setLocalRate(base);
             }
         }
 
@@ -6274,7 +6319,7 @@ chrome.runtime.onMessage.addListener(function (msg, sender) {
         let syncTick = 0;
         setInterval(() => {
             syncTick++;
-            if (syncTick % 2 === 0 && state.dataConnections.size > 0 && syncRelevant()) {
+            if ((state.isHost || syncTick % 2 === 0) && state.dataConnections.size > 0 && syncRelevant()) {
                 broadcastData({ type: 'playhead', t: getCurrentPlaybackSeconds(), paused: state.isStagePaused, rate: state.stagePlaybackSpeed });
             }
             updateSyncUI();
