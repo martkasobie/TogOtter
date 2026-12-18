@@ -1899,8 +1899,8 @@
     // A command from the TogOtter tab sometimes does nothing (the player ignores it while this tab
     // is in the background, or its own button state is out of step). Check the result and try the
     // next way; if the browser still refuses to start sound without a click here, tell TogOtter.
-    var PLAY_BTN_SEL = '[data-uia="control-play-pause-play"], [data-uia="player-blocked-play"], [data-testid="player-ux-play-pause-button"], .atvwebplayersdk-playpause-button, .play-pause-icon, button[aria-label="Play"], button[aria-label="Odtwórz"]';
-    var PAUSE_BTN_SEL = '[data-uia="control-play-pause-pause"], [data-testid="player-ux-play-pause-button"], .atvwebplayersdk-playpause-button, .play-pause-icon, button[aria-label="Pause"], button[aria-label="Wstrzymaj"]';
+    var PLAY_BTN_SEL = '[data-uia="control-play-pause-play"], [data-uia="player-blocked-play"], [data-testid="player-ux-play-pause-button"], [data-testid*="play-pause" i], .atvwebplayersdk-playpause-button, .play-pause-icon, .toggle-play-pause, [class*="play-pause" i] button, button[class*="play-pause" i], button[aria-label="Play"], button[aria-label="Odtwórz"], button[aria-label="Abspielen"], button[aria-label="Wiedergabe"]';
+    var PAUSE_BTN_SEL = '[data-uia="control-play-pause-pause"], [data-testid="player-ux-play-pause-button"], [data-testid*="play-pause" i], .atvwebplayersdk-playpause-button, .play-pause-icon, .toggle-play-pause, [class*="play-pause" i] button, button[class*="play-pause" i], button[aria-label="Pause"], button[aria-label="Wstrzymaj"], button[aria-label="Pauza"]';
     function setPlaying(wantPlay, isPausedFn, tryApi) {
         var steps = [
             function () { tryApi(); },
