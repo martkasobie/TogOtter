@@ -1,11 +1,11 @@
-// TogOtter Watch Party Bridge v5.5 - Isolated Content Script (relay between TogOtter tab and streaming tab)
+// TogOtter Watch Party Bridge v5.6 - Isolated Content Script (relay between TogOtter tab and streaming tab)
 (function () {
     'use strict';
     if (window.__veeveeContentLoaded) return;
     window.__veeveeContentLoaded = true;
 
     var VERSION = (function () {
-        try { return chrome.runtime.getManifest().version; } catch (e) { return '5.5'; }
+        try { return chrome.runtime.getManifest().version; } catch (e) { return '5.6'; }
     })();
 
     function isVeeVeePage() {
@@ -52,19 +52,27 @@
     var lastMouseAt = 0;
     var togState = null;
     var lastTele = null;
+    // every <video>, also inside open shadow roots (Disney+ keeps its player there)
+    function allVideos(root, out, depth) {
+        out = out || []; depth = depth || 0;
+        if (!root || depth > 6) return out;
+        var vids = root.querySelectorAll ? root.querySelectorAll('video') : [];
+        for (var i = 0; i < vids.length; i++) out.push(vids[i]);
+        var all = root.querySelectorAll ? root.querySelectorAll('*') : [];
+        for (var j = 0; j < all.length; j++) if (all[j].shadowRoot) allVideos(all[j].shadowRoot, out, depth + 1);
+        return out;
+    }
+    var videoCache = null, videoCacheAt = 0;
     function biggestVideo() {
+        if (videoCache && videoCache.isConnected && Date.now() - videoCacheAt < 3000) return videoCache;
         var best = null, bestArea = 0;
-        var vids = document.querySelectorAll('video');
+        var vids = allVideos(document);
         for (var i = 0; i < vids.length; i++) {
             var r = vids[i].getBoundingClientRect();
             var area = Math.max(0, r.width) * Math.max(0, r.height);
             if (area > bestArea) { bestArea = area; best = vids[i]; }
         }
-        if (!best) {
-            // Disney+ keeps its video inside a shadow root
-            var host = document.querySelector('disney-web-player, [class*="web-player" i]');
-            if (host) best = host;
-        }
+        videoCache = best; videoCacheAt = Date.now();
         return best;
     }
     function pillParent() { return document.fullscreenElement || document.body; }
@@ -90,14 +98,25 @@
         pill.addEventListener('mousemove', function () { lastMouseAt = Date.now(); });
         return pill;
     }
-    function isMovie() {
-        // a real movie, not a muted preview: the bridge reports its length
-        return lastTele && Date.now() - lastTele.at < 6000 && lastTele.duration > 300;
+    var STREAMING_HOST = /(^|\.)(netflix\.com|disneyplus\.com|max\.com|hbomax\.com|primevideo\.com|amazon\.[a-z.]+|hulu\.com|paramountplus\.com|skyshowtime\.com|canalplus\.com|player\.pl|appletv\.apple\.com|tv\.apple\.com)$/i;
+    function isMovie(v) {
+        if (!v) return false;
+        // what the bridge reports (works on any site)
+        if (lastTele && Date.now() - lastTele.at < 6000 && lastTele.duration > 300) return true;
+        // streaming sites often report no real length (endless stream): a big player on a streaming site is enough
+        if (!STREAMING_HOST.test(location.hostname)) return false;
+        var r = v.getBoundingClientRect();
+        return v.readyState >= 1 && r.width >= window.innerWidth * 0.45 && r.height >= window.innerHeight * 0.35;
+    }
+    function isPaused(v) {
+        if (lastTele && Date.now() - lastTele.at < 6000) return lastTele.paused;
+        return !!(v && v.paused);
     }
     function updatePill() {
         if (isVeeVeePage()) return;
         var sharingNow = togState && Date.now() - togState.at < 30000 && togState.sharing;
-        var v = isMovie() && !pillClosed && !sharingNow ? biggestVideo() : null;
+        var cand = !pillClosed && !sharingNow ? biggestVideo() : null;
+        var v = isMovie(cand) ? cand : null;
         if (!v) { if (pill && pill.parentNode) pill.remove(); return; }
         var el = ensurePill();
         if (el.parentNode !== pillParent()) pillParent().appendChild(el);
@@ -107,7 +126,7 @@
         el.style.right = right + 'px';
         el.style.bottom = bottom + 'px';
         // visible together with the player controls: while the mouse moves, or when paused
-        var awake = Date.now() - lastMouseAt < 3500 || lastTele.paused;
+        var awake = Date.now() - lastMouseAt < 3500 || isPaused(v);
         el.style.opacity = awake ? '1' : '0';
         el.style.pointerEvents = awake ? 'auto' : 'none';
     }

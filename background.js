@@ -1,4 +1,4 @@
-// TogOtter Watch Party Bridge v5.5 - Background (brings you back to the TogOtter tab)
+// TogOtter Watch Party Bridge v5.6 - Background (brings you back to the TogOtter tab)
 var TOGOTTER_HOME = 'https://martkasobie.github.io/TogOtter/';
 
 function focusTogOtter(host) {
