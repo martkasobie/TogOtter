@@ -231,7 +231,7 @@
         .lb-curtain { position: fixed; top: 0; bottom: 0; width: 110px; z-index: 0; pointer-events: none; background: repeating-linear-gradient(90deg,#5a1f4f 0 18px,#7A2E6B 18px 30px,#5a1f4f 30px 40px); box-shadow: inset -20px 0 40px rgba(0,0,0,.5); border-radius: 0 0 60px 0; }
         .lb-curtain::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 46px; background: repeating-linear-gradient(90deg,#8a3a7a 0 20px,#6d2a60 20px 40px); border-radius: 0 0 10px 0; box-shadow: 0 6px 12px rgba(0,0,0,.4); }
         .lb-curtain.l { left: 0; } .lb-curtain.r { right: 0; transform: scaleX(-1); }
-        .lb-grid { position: relative; z-index: 1; width: 100%; max-width: 1000px; display: grid; grid-template-columns: 410px 1fr; gap: 48px; align-items: center; }
+        .lb-grid { position: relative; z-index: 1; width: 100%; max-width: 1000px; display: grid; grid-template-columns: 380px 1fr; gap: 48px; align-items: center; }
         .lb-ticket { display: flex; flex-direction: column; filter: drop-shadow(0 26px 50px rgba(0,0,0,.55)); }
         .lb-tk-top { background: #1C1929; border: 1px solid #352F4B; border-bottom: 0; border-radius: 26px 26px 0 0; padding: 24px 26px 14px; display: flex; flex-direction: column; gap: 13px;
             -webkit-mask: radial-gradient(circle 18px at 0 100%, transparent 17px, #000 18px) left/51% 100% no-repeat, radial-gradient(circle 18px at 100% 100%, transparent 17px, #000 18px) right/51% 100% no-repeat;
@@ -309,12 +309,13 @@
         @media (min-width: 901px) {
             .lb-grid { align-items: stretch; }
             .lb-cinema { justify-content: space-between; }
+            .lb-screen { flex: 1; justify-content: center; }   /* the screen reaches down to the line above the seats */
             .lb-seats-wrap { display: flex; flex-direction: column; align-items: center; }
         }
         @media (max-height: 820px) and (min-width: 901px) {
             .lb-screen { padding: 12px 20px 8px; gap: 2px; }
-            .lb-art { max-width: 270px; }
-            .lb-word { font-size: 38px; }
+            .lb-art { max-width: 300px; }
+            .lb-word { font-size: 40px; }
             .lb-pill { margin: 12px 0 8px; min-height: 26px; font-size: 12px; }
             .lb-seats .seat-wrap { zoom: .64; }
             .lb-row2 { margin-top: 8px; }
