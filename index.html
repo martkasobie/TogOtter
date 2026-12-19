@@ -237,6 +237,7 @@
             -webkit-mask: radial-gradient(circle 18px at 0 100%, transparent 17px, #000 18px) left/51% 100% no-repeat, radial-gradient(circle 18px at 100% 100%, transparent 17px, #000 18px) right/51% 100% no-repeat;
                     mask: radial-gradient(circle 18px at 0 100%, transparent 17px, #000 18px) left/51% 100% no-repeat, radial-gradient(circle 18px at 100% 100%, transparent 17px, #000 18px) right/51% 100% no-repeat; }
         .lb-tk-row { display: flex; justify-content: space-between; align-items: center; }
+        .lb-tk-top #lobby-extension-banner { margin-bottom: 0 !important; padding: 10px 12px !important; }
         .lb-adm { font-size: 12px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: #E9D5FF; }
         .lb-muted { color: #A79FBF; }
         .lb-title { margin: 0; font-family: Quicksand, sans-serif; font-weight: 700; font-size: 22px; color: #F6F1FC; }
@@ -291,6 +292,26 @@
         .lb-nm i { width: 7px; height: 7px; border-radius: 4px; flex-shrink: 0; background: #F472B6; }
         .lb-install { position: relative; z-index: 1; margin-top: 22px; padding: 8px 16px; border-radius: 12px; background: rgba(52,211,153,.15); border: 1px solid rgba(52,211,153,.4); color: #34D399; font-size: 12px; font-weight: 700; cursor: pointer; }
         .lb-install:hover { background: #34D399; color: #13111C; }
+        /* lower windows (laptops) and phones: a tighter ticket so everything fits without scrolling */
+        @media (max-height: 820px), (max-width: 900px) {
+            .lb-hall { padding-top: 14px; padding-bottom: 14px; }
+            .lb-tk-top { gap: 10px; padding: 20px 24px 12px; }
+            .lb-title { font-size: 20px; }
+            .lb-label { margin-bottom: 5px; }
+            .lb-field, .lb-code, .lb-join { height: 40px; }
+            .lb-toggle { min-height: 42px; }
+            .lb-tear { display: none; }
+            .lb-tk-stub { gap: 10px; padding: 14px 20px 16px; }
+            .lb-cta { height: 46px; }
+            .lb-stub-info b { font-size: 26px; }
+        }
+        @media (max-height: 820px) and (min-width: 901px) {
+            .lb-row2 { display: none; }
+            .lb-screen { padding: 14px 20px 10px; }
+            .lb-art { max-width: 320px; }
+            .lb-word { font-size: 44px; }
+            .lb-pill { margin: 14px 0 8px; }
+        }
         /* smaller screens: ticket on top, the hall under it */
         @media (max-width: 1100px) { .lb-hall { padding: 28px 40px; } .lb-curtain { width: 34px; } .lb-curtain::after { display: none; } }
         @media (max-width: 900px) {
@@ -302,7 +323,16 @@
             .lb-pill, .lb-row2 { display: none; }
             .lb-seats { margin-top: 16px; } .lb-seats .seat-wrap { zoom: .56; }
         }
-        @media (max-width: 520px) { .lb-hall { padding: 16px 14px 24px; } .lb-curtain { display: none; } .lb-tk-top { padding: 20px 18px 12px; } .lb-tk-stub { padding: 14px 16px 16px; } .lb-stub-info b { font-size: 24px; } .lb-stub-foot > span:first-child { font-size: 10px; letter-spacing: .14em; } }
+        @media (max-width: 900px) and (max-height: 760px) { .lb-seats { display: none; } .lb-grid { gap: 14px; } .lb-art { max-width: 130px; } .lb-word { font-size: 30px; } }
+        /* phone turned sideways: ticket and screen side by side */
+        @media (max-height: 520px) and (min-width: 600px) {
+            .lb-grid { grid-template-columns: minmax(300px, 380px) 1fr; max-width: 900px; gap: 24px; }
+            .lb-cinema { order: 0; }
+            .lb-screen { flex-direction: column; }
+            .lb-art { max-width: 260px; }
+            .lb-seats, .lb-pill { display: none; }
+        }
+        @media (max-width: 520px) { .lb-hall { padding: 12px 12px 14px; } .lb-curtain { display: none; } .lb-tk-top { padding: 20px 18px 12px; } .lb-tk-stub { padding: 14px 16px 16px; } .lb-stub-info b { font-size: 24px; } .lb-stub-foot > span:first-child { font-size: 10px; letter-spacing: .14em; } }
         /* Big logo on the welcome screen */
         .lobby-logo { width: 18rem; height: 18rem; }                                         /* tablets (logo on top) */
         @media (max-width: 420px) { .lobby-logo { width: 16.5rem; height: 16.5rem; } }      /* phones */
@@ -5641,6 +5671,7 @@ if (chrome.action && chrome.action.onClicked) {
 
         function showLobbyAgain() {
             dom.lobbyModal.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+            setTimeout(fitLobby, 30);
             dom.btnCreateRoom.disabled = false;
             dom.btnJoinRoom.disabled = false;
         }
@@ -7394,6 +7425,29 @@ if (chrome.action && chrome.action.onClicked) {
         const _selectColorSwatch = selectColorSwatch;
         selectColorSwatch = function (colorHex) { _selectColorSwatch(colorHex); paintLobbySeat(); };
         bindEvent(dom.inputUsername, 'input', paintLobbySeat);
+        // If the welcome screen is still taller (or wider) than the window, shrink it just enough to fit
+        function fitLobby() {
+            const modal = dom.lobbyModal;
+            const grid = document.querySelector('.lb-grid');
+            const hall = document.querySelector('.lb-hall');
+            if (!modal || !grid || !hall || modal.classList.contains('hidden')) return;
+            grid.style.zoom = '';
+            const cs = getComputedStyle(hall);
+            const inst = document.getElementById('lobby-install-app');
+            const extra = inst && !inst.classList.contains('hidden') ? inst.offsetHeight + 22 : 0;
+            const availH = window.innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - extra;
+            const availW = window.innerWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            const k = Math.max(0.6, Math.min(1, availH / grid.offsetHeight, availW / grid.scrollWidth));
+            if (k < 0.995) grid.style.zoom = String(Math.floor(k * 100) / 100);
+        }
+        window.addEventListener('resize', fitLobby);
+        window.addEventListener('orientationchange', () => setTimeout(fitLobby, 200));
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLobby);
+        if (window.ResizeObserver) {
+            // the extension banner or "Install as app" can appear later
+            const ro = new ResizeObserver(() => requestAnimationFrame(fitLobby));
+            ['lobby-extension-banner', 'lobby-install-app'].forEach(id => { const el = document.getElementById(id); if (el) ro.observe(el); });
+        }
         function setLobbyTicketTime() {
             const el = document.getElementById('lb-ticket-time');
             if (el) el.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -7663,6 +7717,7 @@ if (chrome.action && chrome.action.onClicked) {
             }
             if (savedColor) selectColorSwatch(safeColor(savedColor));
             paintLobbySeat();
+            fitLobby();
         });
     </script>
     <!-- Sound: what you hear (opens right under the Sound button) -->
