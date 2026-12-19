@@ -1,4 +1,4 @@
-// TogOtter Watch Party Bridge v5.9 - Universal VOD Engine (MAIN world)
+// TogOtter Watch Party Bridge v6.0 - Universal VOD Engine (MAIN world)
 // Netflix Cadmium API + Disney+ / Max / Prime Video (DOM + Shadow-DOM audio & subtitle menus)
 (function () {
     'use strict';
@@ -345,6 +345,26 @@
             if (uiOffset === null || Math.abs(off - uiOffset) > 2) uiOffset = off;
             uiDuration = uiDur;
         } catch (e) {}
+    }
+
+    function videoFrame(v) {
+        var vw = window.innerWidth, vh = window.innerHeight;
+        if (!vw || !vh) return null;
+        var r = v.getBoundingClientRect();
+        var x = r.left, y = r.top, w = r.width, h = r.height;
+        if (w < 40 || h < 40) return null;
+        // the picture inside the element (object-fit: contain leaves bars inside the <video> box)
+        var fit = '';
+        try { fit = getComputedStyle(v).objectFit; } catch (e) {}
+        if (fit !== 'fill' && fit !== 'cover' && v.videoWidth > 0 && v.videoHeight > 0) {
+            var sc = Math.min(w / v.videoWidth, h / v.videoHeight);
+            var cw = v.videoWidth * sc, ch = v.videoHeight * sc;
+            x += (w - cw) / 2; y += (h - ch) / 2; w = cw; h = ch;
+        }
+        var x0 = Math.max(0, x), y0 = Math.max(0, y), x1 = Math.min(vw, x + w), y1 = Math.min(vh, y + h);
+        if (x1 - x0 < 40 || y1 - y0 < 40) return null;
+        var q = function (n) { return Math.round(n * 1000) / 1000; };
+        return { x0: q(x0 / vw), y0: q(y0 / vh), x1: q(x1 / vw), y1: q(y1 / vh) };
     }
 
     function getEffectiveTimes(v) {
@@ -773,10 +793,12 @@
             }
             if (!payload.paused) playBlocked = false;
             payload.playBlocked = playBlocked;
+            // where the picture sits in the tab, so TogOtter can zoom in on it even when the site isn't in full screen
+            try { var fv = getActiveMovieVideo(); var fr = fv && videoFrame(fv); if (fr) payload.frame = fr; } catch (e) {}
             payload.sourceId = SOURCE_ID;
             payload.hostname = HOST;
             payload.title = String(document.title || '').slice(0, 80);
-            payload.bridgeVersion = '5.9';
+            payload.bridgeVersion = '6.0';
             window.postMessage({ type: 'VEEVEE_MAIN_WORLD_TELEMETRY', payload: payload }, '*');
         } catch (e) {}
     }
