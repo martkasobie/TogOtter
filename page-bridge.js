@@ -1,4 +1,4 @@
-// TogOtter Watch Party Bridge v5.7 - Universal VOD Engine (MAIN world)
+// TogOtter Watch Party Bridge v5.8 - Universal VOD Engine (MAIN world)
 // Netflix Cadmium API + Disney+ / Max / Prime Video (DOM + Shadow-DOM audio & subtitle menus)
 (function () {
     'use strict';
@@ -776,7 +776,7 @@
             payload.sourceId = SOURCE_ID;
             payload.hostname = HOST;
             payload.title = String(document.title || '').slice(0, 80);
-            payload.bridgeVersion = '5.7';
+            payload.bridgeVersion = '5.8';
             window.postMessage({ type: 'VEEVEE_MAIN_WORLD_TELEMETRY', payload: payload }, '*');
         } catch (e) {}
     }

@@ -1,11 +1,11 @@
-// TogOtter Watch Party Bridge v5.7 - Isolated Content Script (relay between TogOtter tab and streaming tab)
+// TogOtter Watch Party Bridge v5.8 - Isolated Content Script (relay between TogOtter tab and streaming tab)
 (function () {
     'use strict';
     if (window.__veeveeContentLoaded) return;
     window.__veeveeContentLoaded = true;
 
     var VERSION = (function () {
-        try { return chrome.runtime.getManifest().version; } catch (e) { return '5.7'; }
+        try { return chrome.runtime.getManifest().version; } catch (e) { return '5.8'; }
     })();
 
     function isVeeVeePage() {
@@ -76,27 +76,98 @@
         return best;
     }
     function pillParent() { return document.fullscreenElement || document.body; }
+    var pillShown = false;      // the otter peeks in only the first time, later the card just fades in
+    var pillRoot = null;
+    var CSS =
+        ':host{all:initial}' +
+        '.w{position:relative;display:flex;flex-direction:column;align-items:flex-end;font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#EDE7F6;transform-origin:100% 100%}' +
+        '.top{display:flex;align-items:flex-end;gap:6px}' +
+        '.peek{width:108px;height:104px;overflow:hidden;position:relative;margin-right:10px;margin-bottom:-2px}' +
+        '.ot{position:absolute;left:6px;bottom:2px;width:96px;height:96px;cursor:pointer;filter:drop-shadow(0 5px 9px rgba(0,0,0,.45));transform-origin:50% 92%;animation:bob 3.2s ease-in-out infinite}' +
+        '.w.enter .ot{animation:peek 1.1s cubic-bezier(.3,1.5,.5,1) both,bob 3.2s 1.3s ease-in-out infinite}' +
+        '.ot.react{animation:wig .55s ease-in-out}' +
+        '.sp{position:absolute;width:12px;height:12px;pointer-events:none;opacity:0;animation:tw 2.2s ease-in-out infinite}' +
+        '.sp:before,.sp:after{content:"";position:absolute;left:5px;top:0;width:2px;height:12px;background:#FDE68A;border-radius:2px}.sp:after{transform:rotate(90deg)}' +
+        '.s1{left:0;top:14px;animation-delay:.4s}.s2{right:2px;top:30px;animation-delay:1.3s}' +
+        '.bub{position:relative;background:#fff;color:#2b1a35;font-weight:700;font-size:13px;padding:8px 12px;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.35);white-space:nowrap;margin-bottom:44px}' +
+        '.bub:after{content:"";position:absolute;right:-7px;bottom:12px;border-left:10px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}' +
+        '.w.enter .bub{animation:pop .45s .85s cubic-bezier(.3,1.6,.5,1) both}' +
+        '.card{position:relative;z-index:1;background:rgba(19,17,28,.94);border:1px solid #352F4B;border-radius:16px;padding:10px 12px 12px;box-shadow:0 10px 26px rgba(0,0,0,.45);min-width:210px}' +
+        '.w.enter .card{animation:rise .4s .15s ease-out both}' +
+        '.who{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;margin:0 22px 9px 0;white-space:nowrap}' +
+        '.live{width:7px;height:7px;border-radius:50%;background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.25);flex:none;animation:pulse 1.4s infinite}' +
+        '.live.off{background:#A79FBF;box-shadow:none;animation:none}' +
+        '.dots{display:flex}.dots i{width:20px;height:20px;border-radius:50%;border:2px solid #13111C;margin-left:-6px;display:grid;place-items:center;font-style:normal;font-size:9px;font-weight:800;color:#1a1020}.dots i:first-child{margin-left:0}' +
+        '.go{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;padding:9px 15px 9px 13px;font-weight:800;font-size:13.5px;color:#1a1020;' +
+            'background:linear-gradient(135deg,#F9A8D4,#F472B6 55%,#C084FC);box-shadow:0 6px 18px rgba(244,114,182,.45),inset 0 1px 0 rgba(255,255,255,.5)}' +
+        '.go:hover{filter:brightness(1.06)}.go:active{transform:scale(.98)}.go:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
+        '.go svg{width:13px;height:13px}' +
+        '.x{all:unset;position:absolute;top:5px;right:6px;width:22px;height:22px;border-radius:50%;color:#B8AECF;font-size:16px;line-height:22px;text-align:center;cursor:pointer}.x:hover{background:#272238;color:#fff}' +
+        '@keyframes peek{0%{transform:translateY(104px)}55%{transform:translateY(-10px)}75%{transform:translateY(2px)}100%{transform:none}}' +
+        '@keyframes bob{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}' +
+        '@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}50%{transform:rotate(7deg)}75%{transform:rotate(-4deg)}}' +
+        '@keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}' +
+        '@keyframes pop{from{opacity:0;transform:scale(.5) translateX(20px)}to{opacity:1;transform:none}}' +
+        '@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}' +
+        '@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(52,211,153,0)}}' +
+        '@media (prefers-reduced-motion:reduce){*{animation:none!important}}';
+    function otterUrl() { try { return chrome.runtime.getURL('ticket.webp'); } catch (e) { return ''; } }
     function ensurePill() {
         if (pill) return pill;
         pill = document.createElement('div');
-        pill.setAttribute('role', 'group');
-        pill.style.cssText = 'position:fixed;z-index:2147483647;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;' +
-            'background:rgba(19,17,28,.86);box-shadow:0 8px 24px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);transition:opacity .25s ease;font:700 14px/1.1 system-ui,sans-serif;';
-        pill.innerHTML =
-            '<button type="button" data-go="1" aria-label="Watch this movie together on TogOtter" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;' +
-            'background:linear-gradient(90deg,#F472B6,#C084FC);color:#13111C;">' +
-            '<span style="width:22px;height:22px;border-radius:999px;background:#13111C;color:#F472B6;display:flex;align-items:center;justify-content:center;font-size:12px">&#9654;</span>' +
-            '<span>Watch on TogOtter</span></button>' +
-            '<button type="button" data-close="1" aria-label="Hide" title="Hide" style="all:unset;cursor:pointer;color:#B8AECF;font-size:18px;padding:4px 10px">&times;</button>';
-        pill.addEventListener('click', function (e) {
-            var t = e.target.closest ? e.target.closest('button') : null;
+        pill.style.cssText = 'position:fixed;z-index:2147483647;transition:opacity .25s ease;';
+        pillRoot = pill.attachShadow({ mode: 'closed' });
+        pillRoot.innerHTML = '<style>' + CSS + '</style>' +
+            '<div class="w" role="group" aria-label="TogOtter">' +
+              '<div class="top">' +
+                '<div class="bub">Psst&hellip; watch together?</div>' +
+                '<div class="peek"><img class="ot" alt="TogOtter otter with an Admit One ticket"><span class="sp s1"></span><span class="sp s2"></span></div>' +
+              '</div>' +
+              '<div class="card">' +
+                  '<button type="button" class="x" data-close="1" aria-label="Hide" title="Hide">&times;</button>' +
+                  '<div class="who"><span class="live"></span><span class="dots"></span><span class="txt"></span></div>' +
+                  '<button type="button" class="go" data-go="1" aria-label="Watch this movie together on TogOtter">' +
+                    '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 20 12 7 20" fill="currentColor"/></svg>Watch on TogOtter</button>' +
+              '</div>' +
+            '</div>';
+        var img = pillRoot.querySelector('.ot');
+        img.onerror = function () { var pk = pillRoot.querySelector('.peek'); if (pk) pk.style.display = 'none'; var bb = pillRoot.querySelector('.bub'); if (bb) bb.style.marginBottom = '8px'; };
+        img.src = otterUrl();
+        img.addEventListener('mouseenter', function () { img.classList.remove('react'); void img.offsetWidth; img.classList.add('react'); });
+        img.addEventListener('animationend', function (e) { if (e.animationName === 'wig') img.classList.remove('react'); });
+        pillRoot.addEventListener('click', function (e) {
+            var t = e.target && e.target.closest ? e.target.closest('button,.ot') : null;
             if (!t) return;
             e.stopPropagation();
             if (t.getAttribute('data-close')) { pillClosed = true; pill.remove(); return; }
             tellBackground({ type: 'togotter-focus', host: location.hostname });
         }, true);
+        pill.addEventListener('click', function (e) { e.stopPropagation(); });   // keep the player from pausing (after our own handler ran)
         pill.addEventListener('mousemove', function () { lastMouseAt = Date.now(); });
         return pill;
+    }
+    // "2 friends waiting in your room" from what the TogOtter tab last told us
+    var lastWhoKey = '';
+    function renderWho() {
+        if (!pillRoot) return;
+        var fresh = togState && Date.now() - togState.at < 30000;
+        var n = fresh && togState.inRoom ? Math.max(0, togState.waiting | 0) : 0;
+        var people = fresh && Array.isArray(togState.people) ? togState.people.slice(0, 3) : [];
+        var text = n > 0 ? (n === 1 ? '1 friend waiting in your room' : n + ' friends waiting in your room')
+            : (fresh && togState.inRoom ? 'Your room is open' : 'Start a room, invite friends');
+        var key = text + '|' + people.map(function (p) { return p.i + p.c; }).join(',');
+        if (key === lastWhoKey) return;
+        lastWhoKey = key;
+        pillRoot.querySelector('.txt').textContent = text;
+        pillRoot.querySelector('.live').className = 'live' + (n > 0 ? '' : ' off');
+        var dots = pillRoot.querySelector('.dots');
+        dots.textContent = '';
+        if (n > 0) people.forEach(function (p) {
+            var i = document.createElement('i');
+            i.textContent = String(p.i || '').slice(0, 2).toUpperCase();
+            i.style.background = /^#[0-9a-fA-F]{3,8}$/.test(p.c || '') ? p.c : '#C084FC';
+            dots.appendChild(i);
+        });
     }
     var STREAMING_HOST = /(^|\.)(netflix\.com|disneyplus\.com|max\.com|hbomax\.com|primevideo\.com|amazon\.[a-z.]+|hulu\.com|paramountplus\.com|skyshowtime\.com|canalplus\.com|player\.pl|appletv\.apple\.com|tv\.apple\.com)$/i;
     function isMovie(v) {
@@ -120,6 +191,7 @@
         if (!v) { if (pill && pill.parentNode) pill.remove(); return; }
         var el = ensurePill();
         if (el.parentNode !== pillParent()) pillParent().appendChild(el);
+        renderWho();
         var r = v.getBoundingClientRect();
         var right = Math.max(12, window.innerWidth - Math.min(window.innerWidth, r.right) + 24);
         var bottom = Math.max(12, window.innerHeight - Math.min(window.innerHeight, r.bottom) + 120);   // just above the player's control bar
@@ -129,6 +201,16 @@
         var awake = Date.now() - lastMouseAt < 3500 || isPaused(v);
         el.style.opacity = awake ? '1' : '0';
         el.style.pointerEvents = awake ? 'auto' : 'none';
+        // the otter peeks in the first time the card shows up
+        if (awake && !pillShown) {
+            pillShown = true;
+            var w = pillRoot.querySelector('.w');
+            w.classList.add('enter');
+            setTimeout(function () { w.classList.remove('enter'); }, 2400);
+        }
+        // smaller on a small player (e.g. not in full screen on a laptop)
+        var sc = r.height < 420 ? 0.8 : 1;
+        pillRoot.querySelector('.w').style.transform = sc === 1 ? '' : 'scale(' + sc + ')';
     }
     if (!isVeeVeePage()) {
         try {
@@ -161,7 +243,10 @@
             });
         }
         else if (data.type === 'VEEVEE_TOGOTTER_STATE' && isVeeVeePage()) {
-            safeSet({ veeveeTogState: { inRoom: !!data.inRoom, sharing: !!data.sharing, at: Date.now() } });
+            var ppl = Array.isArray(data.people) ? data.people.slice(0, 3).map(function (p) {
+                return { i: String((p && p.i) || '').slice(0, 2), c: String((p && p.c) || '').slice(0, 9) };
+            }) : [];
+            safeSet({ veeveeTogState: { inRoom: !!data.inRoom, sharing: !!data.sharing, waiting: Math.max(0, Math.min(99, data.waiting | 0)), people: ppl, at: Date.now() } });
         }
         // Streaming tab (page-bridge.js) -> extension
         else if (data.type === 'VEEVEE_MAIN_WORLD_TELEMETRY' && data.payload && !isVeeVeePage()) {
