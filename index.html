@@ -309,13 +309,14 @@
         @media (min-width: 901px) {
             .lb-grid { align-items: stretch; }
             .lb-cinema { justify-content: space-between; }
-            .lb-screen { flex: 1; justify-content: center; }   /* the screen reaches down to the line above the seats */
+            .lb-screen { flex: 1; justify-content: center; max-height: 340px; }   /* grows into free space, but only a little */
             .lb-seats-wrap { display: flex; flex-direction: column; align-items: center; }
         }
         @media (max-height: 820px) and (min-width: 901px) {
             .lb-screen { padding: 12px 20px 8px; gap: 2px; }
             .lb-art { max-width: 300px; }
             .lb-word { font-size: 40px; }
+            .lb-screen { max-height: 268px; }
             .lb-pill { margin: 12px 0 8px; min-height: 26px; font-size: 12px; }
             .lb-seats .seat-wrap { zoom: .64; }
             .lb-row2 { margin-top: 8px; }
