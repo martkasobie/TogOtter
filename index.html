@@ -314,7 +314,8 @@
             transform: translateX(-50%) translateY(0);
             pointer-events: auto;
         }
-        body.immersive-fullscreen #bottom-dock:has(:focus-visible) {
+        body.immersive-fullscreen #bottom-dock:has(:focus-visible),
+        body.immersive-fullscreen #bottom-dock:has(.react-edit[aria-expanded="true"]) {
             opacity: 1;
             transform: translateX(-50%) translateY(0);
             pointer-events: auto;
@@ -444,6 +445,28 @@
         #bottom-dock .reaction-btn { width: 38px; height: 38px; border-radius: 10px; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .1s ease, background-color .15s ease; }
         #bottom-dock .reaction-btn:hover { background: #252136; }
         #bottom-dock .reaction-btn:active { transform: scale(1.25); }
+        #bottom-dock .react-edit { width: 26px; height: 26px; margin: 0 2px 0 4px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #B8AECF; cursor: pointer; border: 1px dashed #4A4166; }
+        #bottom-dock .react-edit:hover, #bottom-dock .react-edit[aria-expanded="true"] { color: #13111C; background: #F472B6; border-color: #F472B6; border-style: solid; }
+        #react-editor { position: fixed; z-index: 75; width: 344px; max-width: calc(100vw - 16px); padding: 14px; border-radius: 18px; background: rgba(28,25,40,.97); border: 1px solid #352F4B; box-shadow: 0 18px 48px rgba(0,0,0,.55); color: #F6F1FC; }
+        #react-editor:not(.hidden) { display: block; }
+        #react-editor .re-head { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+        #react-editor .re-x { width: 28px; height: 28px; border-radius: 14px; font-size: 18px; color: #B8AECF; cursor: pointer; }
+        #react-editor .re-x:hover { background: #352F4B; color: #fff; }
+        #react-editor .re-hint { margin: 2px 0 10px; font-size: 12px; color: #A79FBF; }
+        #react-editor .re-slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 8px; border-radius: 14px; background: #13111C; }
+        #react-editor .re-slot { position: relative; aspect-ratio: 1; border-radius: 11px; background: #252136; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid transparent; }
+        #react-editor .re-slot img { width: 86%; height: 86%; object-fit: contain; pointer-events: none; }
+        #react-editor .re-slot.active { border-color: #F472B6; background: #352F4B; }
+        #react-editor .re-slot span { position: absolute; top: -6px; left: -4px; min-width: 16px; height: 16px; border-radius: 8px; background: #4A4166; color: #F6F1FC; font-size: 10px; font-weight: 800; display: grid; place-items: center; }
+        #react-editor .re-slot.active span { background: #F472B6; color: #13111C; }
+        #react-editor .re-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; max-height: 220px; overflow-y: auto; padding-right: 2px; scrollbar-width: thin; }
+        #react-editor .re-pick { position: relative; aspect-ratio: 1; border-radius: 11px; background: #201C2E; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        #react-editor .re-pick:hover, #react-editor .re-pick:focus-visible { background: #352F4B; outline: none; }
+        #react-editor .re-pick img { width: 86%; height: 86%; object-fit: contain; pointer-events: none; }
+        #react-editor .re-pick.in-bar::after { content: ""; position: absolute; right: 3px; top: 3px; width: 7px; height: 7px; border-radius: 4px; background: #F472B6; }
+        #react-editor .re-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+        #react-editor #re-reset { font-size: 12px; color: #B8AECF; text-decoration: underline; cursor: pointer; }
+        #react-editor #re-done { height: 32px; padding: 0 16px; border-radius: 10px; background: #F472B6; color: #13111C; font-size: 12px; font-weight: 800; cursor: pointer; }
         #bottom-dock .emoji-bar { background: rgba(19,17,28,.8); border: 1px solid #352F4B; border-radius: 12px; padding: 4px; gap: 2px; }
         /* One slim bar right under the movie: sound & camera left, reactions in the middle, screen tools right */
         body:not(.immersive-fullscreen) #bottom-dock { justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 18px; }
@@ -1379,13 +1402,14 @@
                     </button>
                 </div>
 
-                <div class="emoji-bar dock-group">
+                <div class="emoji-bar dock-group" id="reaction-bar">
                     <button type="button" data-react="sleepy" class="reaction-btn" title="Zzz…" aria-label="React: Zzz…"><img src="stickers/sleepy.webp" alt="" width="34" height="34" decoding="async"></button>
                     <button type="button" data-react="nope" class="reaction-btn" title="Not OK" aria-label="React: Not OK"><img src="stickers/nope.webp" alt="" width="34" height="34" decoding="async"></button>
                     <button type="button" data-react="tissues" class="reaction-btn" title="So sad" aria-label="React: So sad"><img src="stickers/tissues.webp" alt="" width="34" height="34" decoding="async"></button>
                     <button type="button" data-react="action" class="reaction-btn" title="Action!" aria-label="React: Action!"><img src="stickers/action.webp" alt="" width="34" height="34" decoding="async"></button>
                     <button type="button" data-react="popcorn-pile" class="reaction-btn" title="Popcorn heaven" aria-label="React: Popcorn heaven"><img src="stickers/popcorn-pile.webp" alt="" width="34" height="34" decoding="async"></button>
                     <button type="button" data-react="the-end" class="reaction-btn" title="The End" aria-label="React: The End"><img src="stickers/the-end.webp" alt="" width="34" height="34" decoding="async"></button>
+                    <button type="button" id="btn-edit-reactions" class="react-edit" title="Choose your stickers" aria-label="Choose which stickers are here" aria-haspopup="dialog" aria-expanded="false"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                 </div>
 
                 <div class="dock-group">
@@ -1549,6 +1573,14 @@
     </main>
 
     <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+    <!-- Quick stickers: pick which six stickers are in the reaction bar -->
+    <div id="react-editor" class="hidden" role="dialog" aria-label="Choose your quick stickers">
+        <div class="re-head"><b>Your quick stickers</b><button type="button" class="re-x" id="re-close" aria-label="Close">&times;</button></div>
+        <p class="re-hint">Tap a spot, then pick a sticker for it.</p>
+        <div class="re-slots" id="re-slots"></div>
+        <div class="re-grid" id="re-grid"></div>
+        <div class="re-foot"><button type="button" id="re-reset">Reset to default</button><button type="button" id="re-done">Done</button></div>
+    </div>
     <script>
         function safeCreateIcons(opts) {
             try {
@@ -6091,7 +6123,7 @@ if (chrome.action && chrome.action.onClicked) {
                     break;
                 }
                 case 'reaction': {
-                    if (typeof data.react === 'string' && REACTIONS[data.react]) spawnFloatingImage(`stickers/${data.react}.webp`, REACTIONS[data.react], data.sender);
+                    if (typeof data.react === 'string' && REACTION_POOL.includes(data.react)) spawnFloatingImage(`stickers/${data.react}.webp`, reactionLabel(data.react), data.sender);
                     else if (typeof data.emoji === 'string' && data.emoji.length <= 8) spawnFloatingReaction(data.emoji, data.sender);
                     break;
                 }
@@ -6216,6 +6248,14 @@ if (chrome.action && chrome.action.onClicked) {
 
         // reaction bar under the movie: six otter stickers that only fly over the movie (not posted in the chat)
         const REACTIONS = { 'sleepy': 'Zzz…', 'nope': 'Not OK', 'tissues': 'So sad', 'action': 'Action!', 'popcorn-pile': 'Popcorn heaven', 'the-end': 'The End' };
+        const DEFAULT_QUICK = Object.keys(REACTIONS);
+        // every sticker can be a quick reaction (each person picks their own six)
+        function reactionLabel(id) {
+            if (REACTIONS[id]) return REACTIONS[id];
+            const m = OTTER_MOODS.find(x => x[0] === id);
+            return m ? m[1] : null;
+        }
+        const REACTION_POOL = [...new Set([...DEFAULT_QUICK, ...OTTER_MOODS.map(m => m[0])])];
 
         function spawnFloatingImage(src, label, senderName) {
             if (!dom.reactionsOverlay) return;
@@ -7356,14 +7396,118 @@ if (chrome.action && chrome.action.onClicked) {
         bindEvent(dom.btnCopyInvite, 'click', copyInviteLink);
         bindEvent(dom.btnCopyInviteMobile, 'click', copyInviteLink);
 
-        document.querySelectorAll('.reaction-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const react = btn.getAttribute('data-react');
-                if (!REACTIONS[react]) return;
-                spawnFloatingImage(`stickers/${react}.webp`, REACTIONS[react], state.username);
-                broadcastData({ type: 'reaction', react, sender: state.username });
+        // ---------- quick sticker reactions: your own six, saved in this browser ----------
+        function loadQuickStickers() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('togotter_quick_stickers') || 'null');
+                if (Array.isArray(saved) && saved.length === 6 && saved.every(id => REACTION_POOL.includes(id))) return saved;
+            } catch (e) {}
+            return DEFAULT_QUICK.slice();
+        }
+        state.quickStickers = loadQuickStickers();
+        function saveQuickStickers() {
+            try { localStorage.setItem('togotter_quick_stickers', JSON.stringify(state.quickStickers)); } catch (e) {}
+        }
+        function renderReactionBar() {
+            const bar = document.getElementById('reaction-bar');
+            if (!bar) return;
+            const edit = document.getElementById('btn-edit-reactions');
+            bar.querySelectorAll('.reaction-btn').forEach(b => b.remove());
+            state.quickStickers.forEach(id => {
+                const label = reactionLabel(id) || 'Sticker';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'reaction-btn';
+                btn.dataset.react = id;
+                btn.title = label;
+                btn.setAttribute('aria-label', `React: ${label}`);
+                btn.innerHTML = `<img src="stickers/${id}.webp" alt="" width="34" height="34" decoding="async">`;
+                bar.insertBefore(btn, edit);
             });
+        }
+        renderReactionBar();
+        bindEvent('reaction-bar', 'click', (e) => {
+            const btn = e.target.closest && e.target.closest('.reaction-btn');
+            if (!btn) return;
+            const react = btn.getAttribute('data-react');
+            if (!REACTION_POOL.includes(react)) return;
+            spawnFloatingImage(`stickers/${react}.webp`, reactionLabel(react), state.username);
+            broadcastData({ type: 'reaction', react, sender: state.username });
         });
+
+        // the editor: tap a spot (1-6), then a sticker goes there
+        state.quickSlot = 0;
+        function renderReactEditor() {
+            const slots = document.getElementById('re-slots');
+            const grid = document.getElementById('re-grid');
+            if (!slots || !grid) return;
+            slots.innerHTML = state.quickStickers.map((id, i) =>
+                `<button type="button" class="re-slot${i === state.quickSlot ? ' active' : ''}" data-slot="${i}" aria-label="Spot ${i + 1}: ${escapeHtml(reactionLabel(id) || '')}" aria-pressed="${i === state.quickSlot}"><span>${i + 1}</span><img src="stickers/${id}.webp" alt=""></button>`).join('');
+            if (!grid.childElementCount) {
+                grid.innerHTML = REACTION_POOL.map(id =>
+                    `<button type="button" class="re-pick" data-pick="${id}" title="${escapeHtml(reactionLabel(id) || '')}" aria-label="Put ${escapeHtml(reactionLabel(id) || '')} in spot"><img src="stickers/${id}.webp" alt="" loading="lazy"></button>`).join('');
+            }
+            grid.querySelectorAll('.re-pick').forEach(b => b.classList.toggle('in-bar', state.quickStickers.includes(b.dataset.pick)));
+        }
+        function placeReactEditor() {
+            const pop = document.getElementById('react-editor');
+            const btn = document.getElementById('btn-edit-reactions');
+            if (!pop || !btn || pop.classList.contains('hidden')) return;
+            const r = btn.getBoundingClientRect();
+            const w = pop.offsetWidth, h = pop.offsetHeight;
+            const left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+            let top = r.bottom + 8;
+            if (top + h > window.innerHeight - 8 && r.top - h - 8 > 8) top = r.top - h - 8;
+            pop.style.left = `${left}px`;
+            pop.style.top = `${Math.max(8, top)}px`;
+        }
+        function setReactEditor(open) {
+            const pop = document.getElementById('react-editor');
+            const btn = document.getElementById('btn-edit-reactions');
+            if (!pop || !btn) return;
+            pop.classList.toggle('hidden', !open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) { state.quickSlot = 0; renderReactEditor(); placeReactEditor(); const a = pop.querySelector('.re-slot.active'); if (a) a.focus(); }
+        }
+        bindEvent('btn-edit-reactions', 'click', (e) => {
+            e.stopPropagation();
+            const pop = document.getElementById('react-editor');
+            setReactEditor(!!pop && pop.classList.contains('hidden'));
+        });
+        bindEvent('re-slots', 'click', (e) => {
+            e.stopPropagation();   // the spot buttons are redrawn; don't let the outside-click check close the editor
+            const b = e.target.closest && e.target.closest('.re-slot');
+            if (!b) return;
+            state.quickSlot = Number(b.dataset.slot) || 0;
+            renderReactEditor();
+        });
+        bindEvent('re-grid', 'click', (e) => {
+            e.stopPropagation();
+            const b = e.target.closest && e.target.closest('.re-pick');
+            if (!b || !REACTION_POOL.includes(b.dataset.pick)) return;
+            const id = b.dataset.pick;
+            const list = state.quickStickers;
+            const already = list.indexOf(id);
+            if (already !== -1 && already !== state.quickSlot) list[already] = list[state.quickSlot];   // already in the bar: swap places
+            list[state.quickSlot] = id;
+            state.quickSlot = (state.quickSlot + 1) % 6;
+            saveQuickStickers();
+            renderReactionBar();
+            renderReactEditor();
+        });
+        bindEvent('re-reset', 'click', () => {
+            state.quickStickers = DEFAULT_QUICK.slice();
+            state.quickSlot = 0;
+            saveQuickStickers(); renderReactionBar(); renderReactEditor();
+        });
+        bindEvent('re-done', 'click', () => setReactEditor(false));
+        bindEvent('re-close', 'click', () => setReactEditor(false));
+        window.addEventListener('resize', placeReactEditor);
+        document.addEventListener('click', (e) => {
+            const pop = document.getElementById('react-editor');
+            if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && !(e.target.closest && e.target.closest('#btn-edit-reactions'))) setReactEditor(false);
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setReactEditor(false); });
 
         bindEvent(dom.chatInput, 'input', () => {
             const now = Date.now();
