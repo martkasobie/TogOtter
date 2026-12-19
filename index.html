@@ -568,6 +568,16 @@
         /* ==================== RIGHT COLUMN CARDS ==================== */
         .tool-btn { height: 58px; border-radius: 14px; background: #252136; color: #F6F1FC; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: background-color .15s ease; }
         .tool-btn:hover { background: #352F4B; }
+        #break-picker { padding: 12px; border-radius: 16px; background: #13111C; border: 1px solid #352F4B; }
+        #break-picker:not(.hidden) { display: block; }
+        #break-picker .bp-title { font-size: 13px; font-weight: 800; color: #F6F1FC; margin-bottom: 8px; }
+        #break-picker .bp-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        #break-picker .bp-chip { height: 34px; border-radius: 10px; background: #252136; color: #F6F1FC; font-size: 12px; font-weight: 700; cursor: pointer; }
+        #break-picker .bp-chip:hover, #break-picker .bp-chip:focus-visible { background: #F472B6; color: #13111C; }
+        #break-picker .bp-custom { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: #A79FBF; }
+        #break-picker .bp-custom input { width: 56px; height: 32px; border-radius: 10px; background: #13111C; border: 1px solid #352F4B; color: #F6F1FC; font-size: 13px; font-weight: 700; text-align: center; }
+        #break-picker .bp-custom input:focus { outline: none; border-color: #F472B6; }
+        #break-picker .bp-go { margin-left: auto; height: 32px; padding: 0 14px; border-radius: 10px; background: #F472B6; color: #13111C; font-size: 12px; font-weight: 800; cursor: pointer; }
         .tool-btn[aria-pressed="true"] { background: #F472B6; color: #13111C; font-weight: 800; }
         .vv-switch { position: relative; width: 40px; height: 22px; border-radius: 11px; background: #352F4B; transition: background-color .15s ease; }
         .vv-switch span { position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 8px; background: #F6F1FC; transition: transform .15s ease; }
@@ -680,7 +690,7 @@
                     </div>
                     <div>
                         <span id="lobby-ext-title" class="text-xs font-bold text-white block">Netflix / Disney+ / Max / Prime Bridge</span>
-                        <span id="lobby-ext-sub" class="text-xs text-amber-200">Install v5.8 .ZIP for all-platform sync & languages!</span>
+                        <span id="lobby-ext-sub" class="text-xs text-amber-200">Install v5.9 .ZIP for all-platform sync & languages!</span>
                     </div>
                 </div>
                 <button type="button" id="btn-lobby-install-ext" onclick="window.veeveeOpenExtensionModal()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0 shadow-lg transition cursor-pointer">
@@ -769,9 +779,9 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded-full bg-cozy-mint/20 text-cozy-mint border border-cozy-mint/40 text-xs font-bold uppercase">All-Platform Audio & CC • v5.8</span>
+                            <span class="px-2 py-0.5 rounded-full bg-cozy-mint/20 text-cozy-mint border border-cozy-mint/40 text-xs font-bold uppercase">All-Platform Audio & CC • v5.9</span>
                         </div>
-<h3 class="font-display text-xl font-bold text-white mt-1">Install TogOtter Watch Party Bridge v5.8</h3>
+<h3 class="font-display text-xl font-bold text-white mt-1">Install TogOtter Watch Party Bridge v5.9</h3>
                     </div>
                 </div>
                 <button type="button" id="btn-close-extension-modal" onclick="window.veeveeCloseExtensionModal()" class="p-2 rounded-xl bg-cozy-panel hover:bg-cozy-border text-slate-400 hover:text-white transition cursor-pointer">
@@ -780,7 +790,7 @@
             </div>
 
             <p class="text-xs text-slate-300 leading-relaxed mb-4">
-                Version 5.8 unlocks <strong>Start / Pause / Seekbar</strong> AND <strong>Audio Language & Subtitle (CC) switching</strong> across <strong>Netflix, Disney+, HBO Max, Prime Video, and YouTube</strong> directly from TogOtter:
+                Version 5.9 unlocks <strong>Start / Pause / Seekbar</strong> AND <strong>Audio Language & Subtitle (CC) switching</strong> across <strong>Netflix, Disney+, HBO Max, Prime Video, and YouTube</strong> directly from TogOtter:
             </p>
 
             <div class="space-y-3.5 text-xs text-slate-300 leading-relaxed">
@@ -788,11 +798,11 @@
                 <div class="p-4 rounded-2xl bg-cozy-bg/95 border border-cozy-pink/40">
                     <p class="font-bold text-cozy-pink mb-2.5 flex items-center gap-1.5">
                         <i data-lucide="package-check" class="w-4 h-4"></i>
-                        <span>Step 1: Download the Complete v5.8 Extension Package (.ZIP)</span>
+                        <span>Step 1: Download the Complete v5.9 Extension Package (.ZIP)</span>
                     </p>
                     <button type="button" id="btn-download-zip-ext" onclick="window.veeveeDownloadZip()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-cozy-pink to-cozy-lavender text-slate-950 font-bold text-xs shadow-glow-pink flex items-center justify-center gap-2 hover:opacity-95 transition mb-2.5 cursor-pointer">
                         <i data-lucide="download" class="w-4 h-4 stroke-[2.5]"></i>
-                        <span>Download Complete Extension (togotter-bridge-v5.8.zip)</span>
+                        <span>Download Complete Extension (togotter-bridge-v5.9.zip)</span>
                     </button>
                     <div class="grid grid-cols-3 gap-2 pt-1">
                         <button type="button" id="btn-download-manifest" onclick="window.veeveeDownloadSingle('manifest')" class="py-1.5 px-2.5 rounded-xl bg-cozy-panel hover:bg-cozy-border text-slate-300 border border-cozy-border font-semibold text-xs flex items-center justify-center gap-1 transition cursor-pointer">
@@ -823,8 +833,8 @@
                     </div>
                     <ol class="list-decimal list-inside space-y-1.5 text-slate-300 text-xs">
                         <li>Open <code class="text-cozy-mint bg-cozy-panel px-1.5 py-0.5 rounded font-mono">chrome://extensions</code> in a new tab and enable <strong>Developer mode</strong> (top-right).</li>
-                        <li><strong>Unzip</strong> <code class="text-cozy-pink">togotter-bridge-v5.8.zip</code> into your extension folder, then click <strong>Load unpacked</strong> (or click the reload icon on your existing TogOtter extension).</li>
-                        <li>Refresh your open Disney+, Max, Prime Video, or Netflix tab once so v5.8 connects!</li>
+                        <li><strong>Unzip</strong> <code class="text-cozy-pink">togotter-bridge-v5.9.zip</code> into your extension folder, then click <strong>Load unpacked</strong> (or click the reload icon on your existing TogOtter extension).</li>
+                        <li>Refresh your open Disney+, Max, Prime Video, or Netflix tab once so v5.9 connects!</li>
                     </ol>
                 </div>
 
@@ -1039,7 +1049,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <span class="text-xs font-bold uppercase tracking-wider text-cozy-pink flex items-center gap-1.5">
                         <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-                        Option 2: Netflix, Disney+, Max, Prime Video (Universal v5.8 Bridge)
+                        Option 2: Netflix, Disney+, Max, Prime Video (Universal v5.9 Bridge)
                     </span>
                     <button type="button" id="extension-status-badge" onclick="window.veeveeOpenExtensionModal()" class="text-xs px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-400 hover:text-slate-950 text-amber-300 border border-amber-400/50 font-bold flex items-center gap-1.5 transition cursor-pointer shadow-sm">
                         <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -1048,7 +1058,7 @@
                 </div>
                 <p class="text-xs text-slate-400 mb-3 leading-relaxed">
                     <strong>Step 1:</strong> Click a platform below — it opens in a normal adjacent tab where you can log in and start your movie.<br>
-                    <strong>Step 2:</strong> Return to this TogOtter tab and click the green button below. With the v5.8 Bridge extension installed, <strong>Start / Pause / Seekbar / Audio Language / Subtitles</strong> work directly from the TogOtter screen across all 4 platforms!
+                    <strong>Step 2:</strong> Return to this TogOtter tab and click the green button below. With the v5.9 Bridge extension installed, <strong>Start / Pause / Seekbar / Audio Language / Subtitles</strong> work directly from the TogOtter screen across all 4 platforms!
                 </p>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
@@ -1121,7 +1131,7 @@
                     <p class="text-xs text-slate-400">Hover near the <strong>bottom edge</strong> of the movie for all playback controls (Start/Pause, Seekbar, Volume, Audio & Subtitles, Watch Hub, Stop Stream). Hover near the <strong>top edge</strong> in Full Screen for Social & Hardware controls (Mic, Cam, Emojis, Laser, PiP, Exit Full).</p>
                 </div>
                 <div class="p-3 rounded-2xl bg-cozy-bg/80 border border-cozy-border">
-                    <p class="font-semibold text-cozy-lavender mb-1">2. Audio & Subtitles Across All Platforms (v5.8)</p>
+                    <p class="font-semibold text-cozy-lavender mb-1">2. Audio & Subtitles Across All Platforms (v5.9)</p>
                     <p class="text-xs text-slate-400">Click <strong>Audio & Subtitles (CC)</strong> on the bottom video bar, then click <strong>Scan Platform Languages</strong> to remotely switch audio/subtitles on Netflix, Disney+, HBO Max, or Prime Video, or upload your own <code>.srt</code> file!</p>
                 </div>
                 <div class="p-3 rounded-2xl bg-cozy-bg/80 border border-cozy-border">
@@ -1188,7 +1198,7 @@
                 <div id="stream-live-badge" class="hidden absolute top-4 left-4 z-30 items-center gap-2 px-3 py-1.5 rounded-2xl bg-black/75 backdrop-blur-md border border-white/10 text-xs">
                     <span class="w-2 h-2 rounded-full bg-rose-500 pulse-dot"></span>
                     <span id="stream-source-label" class="font-semibold text-white">LIVE</span>
-                    <span id="vod-sync-badge" class="hidden px-2 py-0.5 rounded-full bg-cozy-mint/20 text-cozy-mint text-xs font-bold">VOD Bridge v5.8 Active</span>
+                    <span id="vod-sync-badge" class="hidden px-2 py-0.5 rounded-full bg-cozy-mint/20 text-cozy-mint text-xs font-bold">VOD Bridge v5.9 Active</span>
                 </div>
 
                 <!-- Guest Autoplay Unmute Prompt (Only appears if browser blocks initial audio) -->
@@ -1401,9 +1411,9 @@
                 <i data-lucide="download" class="w-4 h-4"></i>
                 <span class="hidden sm:inline">Install App</span>
             </button>
-                <button type="button" id="btn-open-extension-top" onclick="window.veeveeOpenExtensionModal()" class="ext-entry hidden px-3 py-2 rounded-2xl bg-amber-400/20 hover:bg-amber-400 hover:text-slate-950 border border-amber-400/50 text-amber-300 text-xs font-bold items-center gap-1.5 transition shadow-sm cursor-pointer" title="Download 1-Click .ZIP Chrome Extension v5.8">
+                <button type="button" id="btn-open-extension-top" onclick="window.veeveeOpenExtensionModal()" class="ext-entry hidden px-3 py-2 rounded-2xl bg-amber-400/20 hover:bg-amber-400 hover:text-slate-950 border border-amber-400/50 text-amber-300 text-xs font-bold items-center gap-1.5 transition shadow-sm cursor-pointer" title="Download 1-Click .ZIP Chrome Extension v5.9">
                 <i data-lucide="puzzle" class="w-4 h-4"></i>
-                <span id="top-ext-label">Install Extension v5.8</span>
+                <span id="top-ext-label">Install Extension v5.9</span>
             </button>
                 <button type="button" id="btn-open-help" class="rc-icon rc-solo" title="Help & Troubleshooting" aria-label="Help"><i data-lucide="help-circle" class="w-4 h-4"></i></button>
             </div>
@@ -1418,9 +1428,24 @@
             <div id="card-tools" class="glass-card rounded-3xl p-4 border border-cozy-border flex flex-col gap-3 shrink-0">
                 <h3 class="font-display font-bold text-sm text-white">Room tools</h3>
                 <div class="grid grid-cols-2 gap-1.5">
-                    <button type="button" id="tool-break" class="tool-btn" title="Pause for everyone for 5 minutes"><i data-lucide="coffee" class="w-4 h-4"></i><span>Break</span></button>
+                    <button type="button" id="tool-break" class="tool-btn" title="Pause for everyone and pick how long" aria-haspopup="true" aria-expanded="false" aria-controls="break-picker"><i data-lucide="coffee" class="w-4 h-4"></i><span>Break</span></button>
                     <button type="button" id="tool-moment" class="tool-btn" title="Save this moment on the timeline"><i data-lucide="bookmark" class="w-4 h-4"></i><span>Moment</span></button>
                 </div>
+                    <div id="break-picker" class="hidden" role="dialog" aria-label="How long is the break?">
+                        <div class="bp-title">How long is the break?</div>
+                        <div class="bp-chips">
+                            <button type="button" class="bp-chip" data-min="2">2 min</button>
+                            <button type="button" class="bp-chip" data-min="5">5 min</button>
+                            <button type="button" class="bp-chip" data-min="10">10 min</button>
+                            <button type="button" class="bp-chip" data-min="15">15 min</button>
+                        </div>
+                        <form id="break-custom" class="bp-custom">
+                            <label for="break-minutes">Other</label>
+                            <input id="break-minutes" type="number" min="1" max="60" step="1" value="20" inputmode="numeric">
+                            <span>min</span>
+                            <button type="submit" class="bp-go">Start</button>
+                        </form>
+                    </div>
             </div>
 
             <!-- Up next: vote -->
@@ -1442,7 +1467,7 @@
             <div id="chat-panel" class="glass-card rounded-3xl p-3.5 flex-1 flex flex-col border border-cozy-border min-h-[300px] relative">
                 <div class="flex items-center justify-between pb-2.5 border-b border-cozy-border/70">
                     <div class="flex items-center gap-2">
-                        <i data-lucide="message-circle-heart" class="w-4 h-4 text-cozy-lavender"></i>
+                        <i data-lucide="message-circle" class="w-4 h-4 text-cozy-lavender"></i>
                         <h3 class="font-display font-bold text-xs uppercase tracking-wider text-slate-200">Room Chat</h3>
                         <button type="button" id="tool-laser" aria-pressed="false" class="chat-laser" title="Laser pointer: point at things on the movie" aria-label="Laser pointer"><i data-lucide="wand-2" class="w-4 h-4"></i></button>
                     </div>
@@ -1726,13 +1751,13 @@
             selectMicDevice: document.getElementById('select-mic-device')
         };
 
-        // ==================== CHROME EXTENSION v5.8 (ALL-PLATFORM AUDIO/SUBTITLES DOM + SHADOW-DOM + CADMIUM ENGINE) ====================
+        // ==================== CHROME EXTENSION v5.9 (ALL-PLATFORM AUDIO/SUBTITLES DOM + SHADOW-DOM + CADMIUM ENGINE) ====================
 
         const EXTENSION_MANIFEST_JSON = JSON.stringify({
             "manifest_version": 3,
             "name": "TogOtter Watch Party Bridge",
-            "version": "5.8",
-            "description": "Universal VOD Bridge v5.8 for TogOtter Watch Party (Netflix Cadmium API + Disney+, HBO Max, Prime Video audio/subtitle menus, tab-targeted control).",
+            "version": "5.9",
+            "description": "Universal VOD Bridge v5.9 for TogOtter Watch Party (Netflix Cadmium API + Disney+, HBO Max, Prime Video audio/subtitle menus, tab-targeted control).",
             "permissions": [
                 "storage",
                 "activeTab"
@@ -1744,6 +1769,16 @@
                 "service_worker": "background.js"
             },
             "content_scripts": [
+                {
+                    "matches": [
+                        "<all_urls>"
+                    ],
+                    "js": [
+                        "early.js"
+                    ],
+                    "run_at": "document_start",
+                    "all_frames": false
+                },
                 {
                     "matches": [
                         "<all_urls>"
@@ -1768,7 +1803,7 @@
             ]
         }, null, 2) + '\n';
 
-        const EXTENSION_PAGE_BRIDGE_JS = `// TogOtter Watch Party Bridge v5.8 - Universal VOD Engine (MAIN world)
+        const EXTENSION_PAGE_BRIDGE_JS = `// TogOtter Watch Party Bridge v5.9 - Universal VOD Engine (MAIN world)
 // Netflix Cadmium API + Disney+ / Max / Prime Video (DOM + Shadow-DOM audio & subtitle menus)
 (function () {
     'use strict';
@@ -2546,7 +2581,7 @@
             payload.sourceId = SOURCE_ID;
             payload.hostname = HOST;
             payload.title = String(document.title || '').slice(0, 80);
-            payload.bridgeVersion = '5.8';
+            payload.bridgeVersion = '5.9';
             window.postMessage({ type: 'VEEVEE_MAIN_WORLD_TELEMETRY', payload: payload }, '*');
         } catch (e) {}
     }
@@ -2575,14 +2610,14 @@
 })();
 `;
 
-        const EXTENSION_CONTENT_JS = `// TogOtter Watch Party Bridge v5.8 - Isolated Content Script (relay between TogOtter tab and streaming tab)
+        const EXTENSION_CONTENT_JS = `// TogOtter Watch Party Bridge v5.9 - Isolated Content Script (relay between TogOtter tab and streaming tab)
 (function () {
     'use strict';
     if (window.__veeveeContentLoaded) return;
     window.__veeveeContentLoaded = true;
 
     var VERSION = (function () {
-        try { return chrome.runtime.getManifest().version; } catch (e) { return '5.8'; }
+        try { return chrome.runtime.getManifest().version; } catch (e) { return '5.9'; }
     })();
 
     function isVeeVeePage() {
@@ -2653,12 +2688,13 @@
         return best;
     }
     function pillParent() { return document.fullscreenElement || document.body; }
+    var pillVideo = null, pillVideoKey = '', pillWakeUntil = 0;
     var pillShown = false;      // the otter peeks in only the first time, later the card just fades in
     var pillRoot = null;
     var CSS =
         ':host{all:initial}' +
-        '.w{position:relative;display:flex;align-items:flex-end;gap:8px;font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#EDE7F6;transform-origin:100% 100%}' +
-        '.col{display:flex;flex-direction:column;align-items:flex-end}' +
+        '.w{position:relative;display:flex;flex-direction:column;align-items:flex-end;font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#EDE7F6;transform-origin:100% 100%}' +
+        '.top{display:flex;align-items:flex-end;gap:6px}' +
         '.peek{width:108px;height:104px;overflow:hidden;position:relative;margin-right:10px;margin-bottom:-2px}' +
         '.ot{position:absolute;left:6px;bottom:2px;width:96px;height:96px;cursor:pointer;filter:drop-shadow(0 5px 9px rgba(0,0,0,.45));transform-origin:50% 92%;animation:bob 3.2s ease-in-out infinite}' +
         '.w.enter .ot{animation:peek 1.1s cubic-bezier(.3,1.5,.5,1) both,bob 3.2s 1.3s ease-in-out infinite}' +
@@ -2666,12 +2702,12 @@
         '.sp{position:absolute;width:12px;height:12px;pointer-events:none;opacity:0;animation:tw 2.2s ease-in-out infinite}' +
         '.sp:before,.sp:after{content:"";position:absolute;left:5px;top:0;width:2px;height:12px;background:#FDE68A;border-radius:2px}.sp:after{transform:rotate(90deg)}' +
         '.s1{left:0;top:14px;animation-delay:.4s}.s2{right:2px;top:30px;animation-delay:1.3s}' +
-        '.bub{position:relative;background:#fff;color:#2b1a35;font-weight:700;font-size:13px;padding:8px 12px;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.35);white-space:nowrap;margin-bottom:118px}' +
+        '.bub{position:relative;background:#fff;color:#2b1a35;font-weight:700;font-size:13px;padding:8px 12px;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.35);white-space:nowrap;margin-bottom:44px}' +
         '.bub:after{content:"";position:absolute;right:-7px;bottom:12px;border-left:10px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}' +
         '.w.enter .bub{animation:pop .45s .85s cubic-bezier(.3,1.6,.5,1) both}' +
         '.card{position:relative;z-index:1;background:rgba(19,17,28,.94);border:1px solid #352F4B;border-radius:16px;padding:10px 12px 12px;box-shadow:0 10px 26px rgba(0,0,0,.45);min-width:210px}' +
         '.w.enter .card{animation:rise .4s .15s ease-out both}' +
-        '.who{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;margin:0 22px 9px 0;white-space:nowrap}' +
+        '.who{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;margin:0 26px 9px 0;white-space:nowrap}' +
         '.live{width:7px;height:7px;border-radius:50%;background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.25);flex:none;animation:pulse 1.4s infinite}' +
         '.live.off{background:#A79FBF;box-shadow:none;animation:none}' +
         '.dots{display:flex}.dots i{width:20px;height:20px;border-radius:50%;border:2px solid #13111C;margin-left:-6px;display:grid;place-items:center;font-style:normal;font-size:9px;font-weight:800;color:#1a1020}.dots i:first-child{margin-left:0}' +
@@ -2679,7 +2715,7 @@
             'background:linear-gradient(135deg,#F9A8D4,#F472B6 55%,#C084FC);box-shadow:0 6px 18px rgba(244,114,182,.45),inset 0 1px 0 rgba(255,255,255,.5)}' +
         '.go:hover{filter:brightness(1.06)}.go:active{transform:scale(.98)}.go:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
         '.go svg{width:13px;height:13px}' +
-        '.x{all:unset;position:absolute;top:5px;right:6px;width:22px;height:22px;border-radius:50%;color:#B8AECF;font-size:16px;line-height:22px;text-align:center;cursor:pointer}.x:hover{background:#272238;color:#fff}' +
+        '.x{all:unset;position:absolute;top:3px;right:4px;width:28px;height:28px;border-radius:50%;color:#D6CDEA;font-size:18px;line-height:28px;text-align:center;cursor:pointer}.x:hover{background:#352F4B;color:#fff}.x:focus-visible{outline:2px solid #fff}' +
         '@keyframes peek{0%{transform:translateY(104px)}55%{transform:translateY(-10px)}75%{transform:translateY(2px)}100%{transform:none}}' +
         '@keyframes bob{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}' +
         '@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}50%{transform:rotate(7deg)}75%{transform:rotate(-4deg)}}' +
@@ -2696,32 +2732,62 @@
         pillRoot = pill.attachShadow({ mode: 'closed' });
         pillRoot.innerHTML = '<style>' + CSS + '</style>' +
             '<div class="w" role="group" aria-label="TogOtter">' +
-              '<div class="bub">Psst&hellip; watch together?</div>' +
-              '<div class="col">' +
+              '<div class="top">' +
+                '<div class="bub">Psst&hellip; watch together?</div>' +
                 '<div class="peek"><img class="ot" alt="TogOtter otter with an Admit One ticket"><span class="sp s1"></span><span class="sp s2"></span></div>' +
-                '<div class="card">' +
+              '</div>' +
+              '<div class="card">' +
                   '<button type="button" class="x" data-close="1" aria-label="Hide" title="Hide">&times;</button>' +
                   '<div class="who"><span class="live"></span><span class="dots"></span><span class="txt"></span></div>' +
                   '<button type="button" class="go" data-go="1" aria-label="Watch this movie together on TogOtter">' +
                     '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 20 12 7 20" fill="currentColor"/></svg>Watch on TogOtter</button>' +
-                '</div>' +
               '</div>' +
             '</div>';
         var img = pillRoot.querySelector('.ot');
-        img.onerror = function () { var pk = pillRoot.querySelector('.peek'); if (pk) pk.style.display = 'none'; var bb = pillRoot.querySelector('.bub'); if (bb) bb.style.marginBottom = '14px'; };
+        img.onerror = function () { var pk = pillRoot.querySelector('.peek'); if (pk) pk.style.display = 'none'; var bb = pillRoot.querySelector('.bub'); if (bb) bb.style.marginBottom = '8px'; };
         img.src = otterUrl();
         img.addEventListener('mouseenter', function () { img.classList.remove('react'); void img.offsetWidth; img.classList.add('react'); });
         img.addEventListener('animationend', function (e) { if (e.animationName === 'wig') img.classList.remove('react'); });
-        pillRoot.addEventListener('click', function (e) {
-            var t = e.target && e.target.closest ? e.target.closest('button,.ot') : null;
-            if (!t) return;
-            e.stopPropagation();
-            if (t.getAttribute('data-close')) { pillClosed = true; pill.remove(); return; }
-            tellBackground({ type: 'togotter-focus', host: location.hostname });
-        }, true);
-        pill.addEventListener('click', function (e) { e.stopPropagation(); }, true);   // keep the player from pausing
+        // keyboard (Enter / Space on a focused button) still arrives here
+        pillRoot.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target.closest('button,.ot') : null; if (t) { e.stopPropagation(); pillAction(t); } }, true);
         pill.addEventListener('mousemove', function () { lastMouseAt = Date.now(); });
         return pill;
+    }
+    var lastActionAt = 0;
+    function pillAction(t) {
+        if (!t || Date.now() - lastActionAt < 500) return;
+        lastActionAt = Date.now();
+        if (t.getAttribute('data-close')) { closePill(); return; }
+        tellBackground({ type: 'togotter-focus', host: location.hostname });
+    }
+    function closePill() {
+        pillClosed = true;
+        if (pill) { pill.style.opacity = '0'; pill.style.pointerEvents = 'none'; setTimeout(function () { if (pill && pill.parentNode) pill.remove(); }, 260); }
+    }
+    // Players (Netflix, Max…) often catch clicks on the whole page before they reach anything else, so the
+    // × and the button could do nothing. We listen first, on the window, and handle presses on our card there.
+    function pressedInPill(e) {
+        if (!pill || !pill.isConnected || !pillRoot) return null;
+        var path = e.composedPath ? e.composedPath() : [];
+        if (path.indexOf(pill) === -1) return null;
+        var el = (e.type === 'click' && e.detail === 0) ? pillRoot.activeElement : pillRoot.elementFromPoint(e.clientX, e.clientY);
+        return { el: el && el.closest ? el.closest('button,.ot') : null };
+    }
+    function onPress(e, type) {
+        var hit = pressedInPill(e);
+        if (!hit) return;
+        e.stopImmediatePropagation();          // the player never sees presses on our card (no pause, no full screen)
+        if (type === 'pointerup' || type === 'click') pillAction(hit.el);
+    }
+    if (!isVeeVeePage()) {
+        // early.js (runs when the page starts) calls this before the player's own listeners;
+        // without it (extension just reloaded, page not) we listen ourselves
+        globalThis.__togotterPress = onPress;
+        if (!globalThis.__togotterEarly) {
+            ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'touchstart', 'touchend'].forEach(function (type) {
+                window.addEventListener(type, function (e) { onPress(e, type); }, true);
+            });
+        }
     }
     // "2 friends waiting in your room" from what the TogOtter tab last told us
     var lastWhoKey = '';
@@ -2775,7 +2841,10 @@
         el.style.right = right + 'px';
         el.style.bottom = bottom + 'px';
         // visible together with the player controls: while the mouse moves, or when paused
-        var awake = Date.now() - lastMouseAt < 3500 || isPaused(v);
+        // a new movie: show the card right away for a few seconds, without waiting for the mouse
+        var vkey = v.currentSrc || v.src || 'stream';
+        if (v !== pillVideo || vkey !== pillVideoKey) { pillVideo = v; pillVideoKey = vkey; pillWakeUntil = Date.now() + 9000; }
+        var awake = Date.now() - lastMouseAt < 3500 || Date.now() < pillWakeUntil || isPaused(v);
         el.style.opacity = awake ? '1' : '0';
         el.style.pointerEvents = awake ? 'auto' : 'none';
         // the otter peeks in the first time the card shows up
@@ -2861,7 +2930,22 @@
 })();
 `;
 
-        const EXTENSION_BACKGROUND_JS = `// TogOtter Watch Party Bridge v5.8 - Background (brings you back to the TogOtter tab)
+        const EXTENSION_EARLY_JS = `// TogOtter Watch Party Bridge v5.9 - Early guard (starts with the page, before the movie player)
+// Movie players (Netflix, Max, ...) often catch every click on the page. This tiny script listens first,
+// so presses on the TogOtter card in the movie (the button and the x) reach the card and not the player.
+(function () {
+    if (globalThis.__togotterEarly) return;
+    globalThis.__togotterEarly = true;
+    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'touchstart', 'touchend'].forEach(function (type) {
+        window.addEventListener(type, function (e) {
+            var press = globalThis.__togotterPress;      // set by content.js once it runs
+            if (typeof press === 'function') press(e, type);
+        }, true);
+    });
+})();
+`;
+
+        const EXTENSION_BACKGROUND_JS = `// TogOtter Watch Party Bridge v5.9 - Background (brings you back to the TogOtter tab)
 var TOGOTTER_HOME = 'https://martkasobie.github.io/TogOtter/';
 
 function focusTogOtter(host) {
@@ -2941,17 +3025,18 @@ if (chrome.action && chrome.action.onClicked) {
                     zip.file('content.js', EXTENSION_CONTENT_JS);
                     zip.file('page-bridge.js', EXTENSION_PAGE_BRIDGE_JS);
                     zip.file('background.js', EXTENSION_BACKGROUND_JS);
+                    zip.file('early.js', EXTENSION_EARLY_JS);
 
                     const blob = await zip.generateAsync({ type: 'blob' });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
-                    a.download = 'togotter-bridge-v5.8.zip';
+                    a.download = 'togotter-bridge-v5.9.zip';
                     document.body.appendChild(a);
                     a.click();
                     a.remove();
                     setTimeout(() => URL.revokeObjectURL(url), 1500);
-                    showToast('Downloaded togotter-bridge-v5.8.zip! Unzip it into your extension folder and reload in chrome://extensions', 'success');
+                    showToast('Downloaded togotter-bridge-v5.9.zip! Unzip it into your extension folder and reload in chrome://extensions', 'success');
                     return;
                 }
             } catch (err) {
@@ -2961,7 +3046,8 @@ if (chrome.action && chrome.action.onClicked) {
             setTimeout(() => downloadTextFile('content.js', EXTENSION_CONTENT_JS), 350);
             setTimeout(() => downloadTextFile('page-bridge.js', EXTENSION_PAGE_BRIDGE_JS), 700);
             setTimeout(() => downloadTextFile('background.js', EXTENSION_BACKGROUND_JS), 1050);
-            showToast('Downloaded all 4 extension files!', 'success');
+            setTimeout(() => downloadTextFile('early.js', EXTENSION_EARLY_JS), 1400);
+            showToast('Downloaded all 5 extension files!', 'success');
         }
 
         window.veeveeOpenExtensionModal = function() {
@@ -2990,13 +3076,13 @@ if (chrome.action && chrome.action.onClicked) {
         window.veeveeDownloadSingle = function(which) {
             if (which === 'manifest') {
                 downloadTextFile('manifest.json', EXTENSION_MANIFEST_JSON);
-                showToast('Downloaded manifest.json (v5.8)!', 'success');
+                showToast('Downloaded manifest.json (v5.9)!', 'success');
             } else if (which === 'content') {
                 downloadTextFile('content.js', EXTENSION_CONTENT_JS);
-                showToast('Downloaded content.js (v5.8)!', 'success');
+                showToast('Downloaded content.js (v5.9)!', 'success');
             } else if (which === 'bridge') {
                 downloadTextFile('page-bridge.js', EXTENSION_PAGE_BRIDGE_JS);
-                showToast('Downloaded page-bridge.js (v5.8)!', 'success');
+                showToast('Downloaded page-bridge.js (v5.9)!', 'success');
             }
         };
 
@@ -3019,7 +3105,7 @@ if (chrome.action && chrome.action.onClicked) {
             }, 300);
         };
 
-        const VEEVEE_EXT_VERSION = '5.8';
+        const VEEVEE_EXT_VERSION = '5.9';
         const VOD_REMOTE_ACTIONS = new Set(['play', 'pause', 'rewind', 'forward', 'seekTo', 'speed', 'setAudioTrack', 'setSubtitleTrack', 'skipIntro', 'scanTracks']);
         const VOD_STREAMING_HOST_RE = /netflix\.|disneyplus\.|(^|\.)max\.com$|hbomax\.|primevideo\.|amazon\./i;
 
@@ -4537,7 +4623,7 @@ if (chrome.action && chrome.action.onClicked) {
                 seat.appendChild(tile);
                 const status = document.createElement('div');
                 status.className = 'seat-status';
-                status.innerHTML = '<span class="bars"><i></i><i></i><i></i></span><span class="st-quiet">quiet</span><span class="st-talk">talking</span><span class="st-muted">muted</span>';
+                status.innerHTML = '<span class="bars"><i></i><i></i><i></i></span>';
                 seat.appendChild(status);
                 const plate = document.createElement('span');
                 plate.className = 'seat-plate';
@@ -5883,7 +5969,7 @@ if (chrome.action && chrome.action.onClicked) {
                     break;
                 }
                 case 'break': {
-                    const minutes = Math.min(30, Math.max(1, Number(data.minutes) || 5));
+                    const minutes = Math.min(60, Math.max(1, Math.round(Number(data.minutes)) || 5));
                     startBreak(minutes);
                     appendSystemMessage(`${String(data.sender || 'Someone').slice(0, 40)} started a ${minutes} minute break.`);
                     break;
@@ -6239,17 +6325,38 @@ if (chrome.action && chrome.action.onClicked) {
             if (banner) { banner.classList.add('hidden'); banner.classList.remove('flex'); }
         }
 
-        bindEvent('tool-break', 'click', () => {
-            if (!hasMovie()) {
-                showToast('Start a movie first, then take a break.', 'info');
-                return;
-            }
+        // Break: pick how long (2 / 5 / 10 / 15 minutes or your own number, up to 60)
+        function setBreakPicker(open) {
+            const picker = document.getElementById('break-picker');
+            const btn = document.getElementById('tool-break');
+            if (!picker || !btn) return;
+            picker.classList.toggle('hidden', !open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) { const first = picker.querySelector('.bp-chip[data-min="5"]'); if (first) first.focus(); }
+        }
+        function beginBreak(minutes) {
+            minutes = Math.min(60, Math.max(1, Math.round(Number(minutes)) || 5));
+            setBreakPicker(false);
+            if (!hasMovie()) { showToast('Start a movie first, then take a break.', 'info'); return; }
             if (!canControlMovie()) return;
             if (!state.isStagePaused) toggleStagePlayPause(true);
-            startBreak(5);
-            broadcastData({ type: 'break', minutes: 5, sender: state.username });
-            appendSystemMessage('You started a 5 minute break.');
+            startBreak(minutes);
+            broadcastData({ type: 'break', minutes, sender: state.username });
+            appendSystemMessage(`You started a ${minutes} minute break.`);
+        }
+        bindEvent('tool-break', 'click', (e) => {
+            e.stopPropagation();
+            if (!hasMovie()) { showToast('Start a movie first, then take a break.', 'info'); return; }
+            const picker = document.getElementById('break-picker');
+            setBreakPicker(!!picker && picker.classList.contains('hidden'));
         });
+        document.querySelectorAll('#break-picker .bp-chip').forEach(chip => chip.addEventListener('click', () => beginBreak(chip.dataset.min)));
+        bindEvent('break-custom', 'submit', (e) => { e.preventDefault(); beginBreak(document.getElementById('break-minutes').value); });
+        document.addEventListener('click', (e) => {
+            const picker = document.getElementById('break-picker');
+            if (picker && !picker.classList.contains('hidden') && !picker.contains(e.target)) setBreakPicker(false);
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setBreakPicker(false); });
 
         bindEvent('btn-break-end', 'click', () => {
             endBreak();

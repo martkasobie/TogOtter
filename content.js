@@ -1,11 +1,11 @@
-// TogOtter Watch Party Bridge v5.8 - Isolated Content Script (relay between TogOtter tab and streaming tab)
+// TogOtter Watch Party Bridge v5.9 - Isolated Content Script (relay between TogOtter tab and streaming tab)
 (function () {
     'use strict';
     if (window.__veeveeContentLoaded) return;
     window.__veeveeContentLoaded = true;
 
     var VERSION = (function () {
-        try { return chrome.runtime.getManifest().version; } catch (e) { return '5.8'; }
+        try { return chrome.runtime.getManifest().version; } catch (e) { return '5.9'; }
     })();
 
     function isVeeVeePage() {
@@ -76,6 +76,7 @@
         return best;
     }
     function pillParent() { return document.fullscreenElement || document.body; }
+    var pillVideo = null, pillVideoKey = '', pillWakeUntil = 0;
     var pillShown = false;      // the otter peeks in only the first time, later the card just fades in
     var pillRoot = null;
     var CSS =
@@ -94,7 +95,7 @@
         '.w.enter .bub{animation:pop .45s .85s cubic-bezier(.3,1.6,.5,1) both}' +
         '.card{position:relative;z-index:1;background:rgba(19,17,28,.94);border:1px solid #352F4B;border-radius:16px;padding:10px 12px 12px;box-shadow:0 10px 26px rgba(0,0,0,.45);min-width:210px}' +
         '.w.enter .card{animation:rise .4s .15s ease-out both}' +
-        '.who{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;margin:0 22px 9px 0;white-space:nowrap}' +
+        '.who{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;margin:0 26px 9px 0;white-space:nowrap}' +
         '.live{width:7px;height:7px;border-radius:50%;background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.25);flex:none;animation:pulse 1.4s infinite}' +
         '.live.off{background:#A79FBF;box-shadow:none;animation:none}' +
         '.dots{display:flex}.dots i{width:20px;height:20px;border-radius:50%;border:2px solid #13111C;margin-left:-6px;display:grid;place-items:center;font-style:normal;font-size:9px;font-weight:800;color:#1a1020}.dots i:first-child{margin-left:0}' +
@@ -102,7 +103,7 @@
             'background:linear-gradient(135deg,#F9A8D4,#F472B6 55%,#C084FC);box-shadow:0 6px 18px rgba(244,114,182,.45),inset 0 1px 0 rgba(255,255,255,.5)}' +
         '.go:hover{filter:brightness(1.06)}.go:active{transform:scale(.98)}.go:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
         '.go svg{width:13px;height:13px}' +
-        '.x{all:unset;position:absolute;top:5px;right:6px;width:22px;height:22px;border-radius:50%;color:#B8AECF;font-size:16px;line-height:22px;text-align:center;cursor:pointer}.x:hover{background:#272238;color:#fff}' +
+        '.x{all:unset;position:absolute;top:3px;right:4px;width:28px;height:28px;border-radius:50%;color:#D6CDEA;font-size:18px;line-height:28px;text-align:center;cursor:pointer}.x:hover{background:#352F4B;color:#fff}.x:focus-visible{outline:2px solid #fff}' +
         '@keyframes peek{0%{transform:translateY(104px)}55%{transform:translateY(-10px)}75%{transform:translateY(2px)}100%{transform:none}}' +
         '@keyframes bob{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}' +
         '@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}50%{transform:rotate(7deg)}75%{transform:rotate(-4deg)}}' +
@@ -135,16 +136,46 @@
         img.src = otterUrl();
         img.addEventListener('mouseenter', function () { img.classList.remove('react'); void img.offsetWidth; img.classList.add('react'); });
         img.addEventListener('animationend', function (e) { if (e.animationName === 'wig') img.classList.remove('react'); });
-        pillRoot.addEventListener('click', function (e) {
-            var t = e.target && e.target.closest ? e.target.closest('button,.ot') : null;
-            if (!t) return;
-            e.stopPropagation();
-            if (t.getAttribute('data-close')) { pillClosed = true; pill.remove(); return; }
-            tellBackground({ type: 'togotter-focus', host: location.hostname });
-        }, true);
-        pill.addEventListener('click', function (e) { e.stopPropagation(); });   // keep the player from pausing (after our own handler ran)
+        // keyboard (Enter / Space on a focused button) still arrives here
+        pillRoot.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target.closest('button,.ot') : null; if (t) { e.stopPropagation(); pillAction(t); } }, true);
         pill.addEventListener('mousemove', function () { lastMouseAt = Date.now(); });
         return pill;
+    }
+    var lastActionAt = 0;
+    function pillAction(t) {
+        if (!t || Date.now() - lastActionAt < 500) return;
+        lastActionAt = Date.now();
+        if (t.getAttribute('data-close')) { closePill(); return; }
+        tellBackground({ type: 'togotter-focus', host: location.hostname });
+    }
+    function closePill() {
+        pillClosed = true;
+        if (pill) { pill.style.opacity = '0'; pill.style.pointerEvents = 'none'; setTimeout(function () { if (pill && pill.parentNode) pill.remove(); }, 260); }
+    }
+    // Players (Netflix, Max…) often catch clicks on the whole page before they reach anything else, so the
+    // × and the button could do nothing. We listen first, on the window, and handle presses on our card there.
+    function pressedInPill(e) {
+        if (!pill || !pill.isConnected || !pillRoot) return null;
+        var path = e.composedPath ? e.composedPath() : [];
+        if (path.indexOf(pill) === -1) return null;
+        var el = (e.type === 'click' && e.detail === 0) ? pillRoot.activeElement : pillRoot.elementFromPoint(e.clientX, e.clientY);
+        return { el: el && el.closest ? el.closest('button,.ot') : null };
+    }
+    function onPress(e, type) {
+        var hit = pressedInPill(e);
+        if (!hit) return;
+        e.stopImmediatePropagation();          // the player never sees presses on our card (no pause, no full screen)
+        if (type === 'pointerup' || type === 'click') pillAction(hit.el);
+    }
+    if (!isVeeVeePage()) {
+        // early.js (runs when the page starts) calls this before the player's own listeners;
+        // without it (extension just reloaded, page not) we listen ourselves
+        globalThis.__togotterPress = onPress;
+        if (!globalThis.__togotterEarly) {
+            ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'touchstart', 'touchend'].forEach(function (type) {
+                window.addEventListener(type, function (e) { onPress(e, type); }, true);
+            });
+        }
     }
     // "2 friends waiting in your room" from what the TogOtter tab last told us
     var lastWhoKey = '';
@@ -198,7 +229,10 @@
         el.style.right = right + 'px';
         el.style.bottom = bottom + 'px';
         // visible together with the player controls: while the mouse moves, or when paused
-        var awake = Date.now() - lastMouseAt < 3500 || isPaused(v);
+        // a new movie: show the card right away for a few seconds, without waiting for the mouse
+        var vkey = v.currentSrc || v.src || 'stream';
+        if (v !== pillVideo || vkey !== pillVideoKey) { pillVideo = v; pillVideoKey = vkey; pillWakeUntil = Date.now() + 9000; }
+        var awake = Date.now() - lastMouseAt < 3500 || Date.now() < pillWakeUntil || isPaused(v);
         el.style.opacity = awake ? '1' : '0';
         el.style.pointerEvents = awake ? 'auto' : 'none';
         // the otter peeks in the first time the card shows up
