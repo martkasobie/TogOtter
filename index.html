@@ -417,7 +417,16 @@
         /* Full screen: while the side panel is open, the seats sit in a row along the bottom (under the movie controls) */
         body.immersive-fullscreen #room-band, body.immersive-fullscreen #seats-and-corner { display: contents; }
         body.immersive-fullscreen #seats-row { display: none; }
-        body.immersive-fullscreen.drawer-open #seats-row { display: block; position: fixed; left: 16px; right: 320px; bottom: 12px; z-index: 25; }
+        /* Full screen with the chat open: the friends' seats sit right above the chat, two at a time, arrows for more */
+        body.immersive-fullscreen.drawer-open #seats-row { display: block; position: fixed; left: auto; right: 16px; width: 300px; bottom: calc(16px + min(440px, 58vh) + 8px); z-index: 25; padding: 0; }
+        body.immersive-fullscreen.drawer-open #cameras-grid { zoom: .8; width: 366px; margin-left: auto; gap: 14px; padding: 6px 0 2px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-behavior: smooth; }
+        body.immersive-fullscreen.drawer-open #cameras-grid::-webkit-scrollbar { display: none; }
+        body.immersive-fullscreen.drawer-open #cameras-grid > .seat-wrap { scroll-snap-align: start; }
+        .seats-arrow { display: none; }
+        body.immersive-fullscreen.drawer-open #seats-row.has-more .seats-arrow { display: flex; position: absolute; top: 44px; z-index: 30; width: 30px; height: 30px; border-radius: 15px; align-items: center; justify-content: center; background: rgba(19,17,28,.85); border: 1px solid rgba(255,255,255,.18); color: #F6F1FC; cursor: pointer; }
+        body.immersive-fullscreen.drawer-open #seats-row.has-more .seats-arrow:hover { background: #F472B6; color: #13111C; border-color: #F472B6; }
+        body.immersive-fullscreen.drawer-open #seats-row.has-more .seats-arrow:disabled { opacity: .3; cursor: default; background: rgba(19,17,28,.85); color: #F6F1FC; }
+        .seats-arrow.l { left: -12px; } .seats-arrow.r { right: -12px; }
         body.immersive-fullscreen.drawer-open .seat-wrap.empty,
         body.immersive-fullscreen.drawer-open .seat-wrap.is-you { display: none; }
         /* "Open Chat" exists only in Full Screen while the chat is hidden; opening it shows the chat alone */
@@ -459,7 +468,6 @@
         body.immersive-fullscreen #chat-panel #chat-messages { text-shadow: 0 1px 2px rgba(0,0,0,.6); }
         body.immersive-fullscreen.drawer-open #btn-floating-drawer { right: calc(300px + 24px) !important; top: auto !important; bottom: calc(min(440px, 58vh) / 2 - 40px + 16px); transform: none !important; }
         body.immersive-fullscreen.drawer-open #stage-overlay-controls { right: calc(300px + 32px) !important; }
-        body.immersive-fullscreen.drawer-open #seats-row { right: calc(300px + 32px); }
 
         /* ==================== MOVIE BAR: same look as the top bar ==================== */
         #stage-overlay-controls { background: rgba(28,25,41,.88) !important; border: 1px solid rgba(255,255,255,.09) !important; border-radius: 18px !important; padding: 8px 10px !important; gap: 6px !important; box-shadow: 0 15px 35px rgba(0,0,0,.6) !important; }
@@ -569,7 +577,14 @@
         .tool-btn { height: 58px; border-radius: 14px; background: #252136; color: #F6F1FC; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: background-color .15s ease; }
         .tool-btn:hover { background: #352F4B; }
         #break-picker { padding: 12px; border-radius: 16px; background: #13111C; border: 1px solid #352F4B; }
-        #break-picker:not(.hidden) { display: block; }
+        #break-picker:not(.hidden), #moment-picker:not(.hidden) { display: block; }
+        #moment-picker { padding: 12px; border-radius: 16px; background: #13111C; border: 1px solid #352F4B; }
+        #moment-picker .bp-title { font-size: 13px; font-weight: 800; color: #F6F1FC; margin-bottom: 8px; }
+        #moment-picker textarea { width: 100%; resize: none; border-radius: 10px; background: #1C1928; border: 1px solid #352F4B; color: #F6F1FC; font-size: 13px; line-height: 1.35; padding: 8px 10px; }
+        #moment-picker textarea:focus { outline: none; border-color: #F472B6; }
+        #moment-picker .mp-row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-size: 11px; color: #A79FBF; }
+        #moment-picker .bp-go { height: 32px; padding: 0 14px; border-radius: 10px; background: #F472B6; color: #13111C; font-size: 12px; font-weight: 800; cursor: pointer; }
+        .moment-note { display: block; margin-top: 2px; color: #F6F1FC; font-style: italic; word-break: break-word; }
         #break-picker .bp-title { font-size: 13px; font-weight: 800; color: #F6F1FC; margin-bottom: 8px; }
         #break-picker .bp-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
         #break-picker .bp-chip { height: 34px; border-radius: 10px; background: #252136; color: #F6F1FC; font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -690,7 +705,7 @@
                     </div>
                     <div>
                         <span id="lobby-ext-title" class="text-xs font-bold text-white block">Netflix / Disney+ / Max / Prime Bridge</span>
-                        <span id="lobby-ext-sub" class="text-xs text-amber-200">Install v5.9 .ZIP for all-platform sync & languages!</span>
+                        <span id="lobby-ext-sub" class="text-xs text-amber-200">Install v6.0 .ZIP for all-platform sync & languages!</span>
                     </div>
                 </div>
                 <button type="button" id="btn-lobby-install-ext" onclick="window.veeveeOpenExtensionModal()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0 shadow-lg transition cursor-pointer">
@@ -779,9 +794,9 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded-full bg-cozy-mint/20 text-cozy-mint border border-cozy-mint/40 text-xs font-bold uppercase">All-Platform Audio & CC • v5.9</span>
+                            <span class="px-2 py-0.5 rounded-full bg-cozy-mint/20 text-cozy-mint border border-cozy-mint/40 text-xs font-bold uppercase">All-Platform Audio & CC • v6.0</span>
                         </div>
-<h3 class="font-display text-xl font-bold text-white mt-1">Install TogOtter Watch Party Bridge v5.9</h3>
+<h3 class="font-display text-xl font-bold text-white mt-1">Install TogOtter Watch Party Bridge v6.0</h3>
                     </div>
                 </div>
                 <button type="button" id="btn-close-extension-modal" onclick="window.veeveeCloseExtensionModal()" class="p-2 rounded-xl bg-cozy-panel hover:bg-cozy-border text-slate-400 hover:text-white transition cursor-pointer">
@@ -790,7 +805,7 @@
             </div>
 
             <p class="text-xs text-slate-300 leading-relaxed mb-4">
-                Version 5.9 unlocks <strong>Start / Pause / Seekbar</strong> AND <strong>Audio Language & Subtitle (CC) switching</strong> across <strong>Netflix, Disney+, HBO Max, Prime Video, and YouTube</strong> directly from TogOtter:
+                Version 6.0 unlocks <strong>Start / Pause / Seekbar</strong> AND <strong>Audio Language & Subtitle (CC) switching</strong> across <strong>Netflix, Disney+, HBO Max, Prime Video, and YouTube</strong> directly from TogOtter:
             </p>
 
             <div class="space-y-3.5 text-xs text-slate-300 leading-relaxed">
@@ -798,11 +813,11 @@
                 <div class="p-4 rounded-2xl bg-cozy-bg/95 border border-cozy-pink/40">
                     <p class="font-bold text-cozy-pink mb-2.5 flex items-center gap-1.5">
                         <i data-lucide="package-check" class="w-4 h-4"></i>
-                        <span>Step 1: Download the Complete v5.9 Extension Package (.ZIP)</span>
+                        <span>Step 1: Download the Complete v6.0 Extension Package (.ZIP)</span>
                     </p>
                     <button type="button" id="btn-download-zip-ext" onclick="window.veeveeDownloadZip()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-cozy-pink to-cozy-lavender text-slate-950 font-bold text-xs shadow-glow-pink flex items-center justify-center gap-2 hover:opacity-95 transition mb-2.5 cursor-pointer">
                         <i data-lucide="download" class="w-4 h-4 stroke-[2.5]"></i>
-                        <span>Download Complete Extension (togotter-bridge-v5.9.zip)</span>
+                        <span>Download Complete Extension (togotter-bridge-v6.0.zip)</span>
                     </button>
                     <div class="grid grid-cols-3 gap-2 pt-1">
                         <button type="button" id="btn-download-manifest" onclick="window.veeveeDownloadSingle('manifest')" class="py-1.5 px-2.5 rounded-xl bg-cozy-panel hover:bg-cozy-border text-slate-300 border border-cozy-border font-semibold text-xs flex items-center justify-center gap-1 transition cursor-pointer">
@@ -833,8 +848,8 @@
                     </div>
                     <ol class="list-decimal list-inside space-y-1.5 text-slate-300 text-xs">
                         <li>Open <code class="text-cozy-mint bg-cozy-panel px-1.5 py-0.5 rounded font-mono">chrome://extensions</code> in a new tab and enable <strong>Developer mode</strong> (top-right).</li>
-                        <li><strong>Unzip</strong> <code class="text-cozy-pink">togotter-bridge-v5.9.zip</code> into your extension folder, then click <strong>Load unpacked</strong> (or click the reload icon on your existing TogOtter extension).</li>
-                        <li>Refresh your open Disney+, Max, Prime Video, or Netflix tab once so v5.9 connects!</li>
+                        <li><strong>Unzip</strong> <code class="text-cozy-pink">togotter-bridge-v6.0.zip</code> into your extension folder, then click <strong>Load unpacked</strong> (or click the reload icon on your existing TogOtter extension).</li>
+                        <li>Refresh your open Disney+, Max, Prime Video, or Netflix tab once so v6.0 connects!</li>
                     </ol>
                 </div>
 
@@ -1049,7 +1064,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <span class="text-xs font-bold uppercase tracking-wider text-cozy-pink flex items-center gap-1.5">
                         <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-                        Option 2: Netflix, Disney+, Max, Prime Video (Universal v5.9 Bridge)
+                        Option 2: Netflix, Disney+, Max, Prime Video (Universal v6.0 Bridge)
                     </span>
                     <button type="button" id="extension-status-badge" onclick="window.veeveeOpenExtensionModal()" class="text-xs px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-400 hover:text-slate-950 text-amber-300 border border-amber-400/50 font-bold flex items-center gap-1.5 transition cursor-pointer shadow-sm">
                         <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -1058,7 +1073,7 @@
                 </div>
                 <p class="text-xs text-slate-400 mb-3 leading-relaxed">
                     <strong>Step 1:</strong> Click a platform below — it opens in a normal adjacent tab where you can log in and start your movie.<br>
-                    <strong>Step 2:</strong> Return to this TogOtter tab and click the green button below. With the v5.9 Bridge extension installed, <strong>Start / Pause / Seekbar / Audio Language / Subtitles</strong> work directly from the TogOtter screen across all 4 platforms!
+                    <strong>Step 2:</strong> Return to this TogOtter tab and click the green button below. With the v6.0 Bridge extension installed, <strong>Start / Pause / Seekbar / Audio Language / Subtitles</strong> work directly from the TogOtter screen across all 4 platforms!
                 </p>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
@@ -1131,7 +1146,7 @@
                     <p class="text-xs text-slate-400">Hover near the <strong>bottom edge</strong> of the movie for all playback controls (Start/Pause, Seekbar, Volume, Audio & Subtitles, Watch Hub, Stop Stream). Hover near the <strong>top edge</strong> in Full Screen for Social & Hardware controls (Mic, Cam, Emojis, Laser, PiP, Exit Full).</p>
                 </div>
                 <div class="p-3 rounded-2xl bg-cozy-bg/80 border border-cozy-border">
-                    <p class="font-semibold text-cozy-lavender mb-1">2. Audio & Subtitles Across All Platforms (v5.9)</p>
+                    <p class="font-semibold text-cozy-lavender mb-1">2. Audio & Subtitles Across All Platforms (v6.0)</p>
                     <p class="text-xs text-slate-400">Click <strong>Audio & Subtitles (CC)</strong> on the bottom video bar, then click <strong>Scan Platform Languages</strong> to remotely switch audio/subtitles on Netflix, Disney+, HBO Max, or Prime Video, or upload your own <code>.srt</code> file!</p>
                 </div>
                 <div class="p-3 rounded-2xl bg-cozy-bg/80 border border-cozy-border">
@@ -1198,7 +1213,7 @@
                 <div id="stream-live-badge" class="hidden absolute top-4 left-4 z-30 items-center gap-2 px-3 py-1.5 rounded-2xl bg-black/75 backdrop-blur-md border border-white/10 text-xs">
                     <span class="w-2 h-2 rounded-full bg-rose-500 pulse-dot"></span>
                     <span id="stream-source-label" class="font-semibold text-white">LIVE</span>
-                    <span id="vod-sync-badge" class="hidden px-2 py-0.5 rounded-full bg-cozy-mint/20 text-cozy-mint text-xs font-bold">VOD Bridge v5.9 Active</span>
+                    <span id="vod-sync-badge" class="hidden px-2 py-0.5 rounded-full bg-cozy-mint/20 text-cozy-mint text-xs font-bold">VOD Bridge v6.0 Active</span>
                 </div>
 
                 <!-- Guest Autoplay Unmute Prompt (Only appears if browser blocks initial audio) -->
@@ -1389,8 +1404,10 @@
             </div>
 
             <div id="seats-and-corner">
-            <div id="seats-row" class="min-w-0 lg:flex-1">
+            <div id="seats-row" class="min-w-0 lg:flex-1 relative">
+                <button type="button" class="seats-arrow l" id="btn-seats-prev" aria-label="Previous seats"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
                 <div id="cameras-grid" class="seats-strip"></div>
+                <button type="button" class="seats-arrow r" id="btn-seats-next" aria-label="More seats"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
             </div>
             <!-- Room corner (bottom right): status, invite, people, help -->
             <div id="room-corner">
@@ -1411,9 +1428,9 @@
                 <i data-lucide="download" class="w-4 h-4"></i>
                 <span class="hidden sm:inline">Install App</span>
             </button>
-                <button type="button" id="btn-open-extension-top" onclick="window.veeveeOpenExtensionModal()" class="ext-entry hidden px-3 py-2 rounded-2xl bg-amber-400/20 hover:bg-amber-400 hover:text-slate-950 border border-amber-400/50 text-amber-300 text-xs font-bold items-center gap-1.5 transition shadow-sm cursor-pointer" title="Download 1-Click .ZIP Chrome Extension v5.9">
+                <button type="button" id="btn-open-extension-top" onclick="window.veeveeOpenExtensionModal()" class="ext-entry hidden px-3 py-2 rounded-2xl bg-amber-400/20 hover:bg-amber-400 hover:text-slate-950 border border-amber-400/50 text-amber-300 text-xs font-bold items-center gap-1.5 transition shadow-sm cursor-pointer" title="Download 1-Click .ZIP Chrome Extension v6.0">
                 <i data-lucide="puzzle" class="w-4 h-4"></i>
-                <span id="top-ext-label">Install Extension v5.9</span>
+                <span id="top-ext-label">Install Extension v6.0</span>
             </button>
                 <button type="button" id="btn-open-help" class="rc-icon rc-solo" title="Help & Troubleshooting" aria-label="Help"><i data-lucide="help-circle" class="w-4 h-4"></i></button>
             </div>
@@ -1429,8 +1446,13 @@
                 <h3 class="font-display font-bold text-sm text-white">Room tools</h3>
                 <div class="grid grid-cols-2 gap-1.5">
                     <button type="button" id="tool-break" class="tool-btn" title="Pause for everyone and pick how long" aria-haspopup="true" aria-expanded="false" aria-controls="break-picker"><i data-lucide="coffee" class="w-4 h-4"></i><span>Break</span></button>
-                    <button type="button" id="tool-moment" class="tool-btn" title="Save this moment on the timeline"><i data-lucide="bookmark" class="w-4 h-4"></i><span>Moment</span></button>
+                    <button type="button" id="tool-moment" class="tool-btn" title="Save this moment, with a note if you like" aria-haspopup="true" aria-expanded="false" aria-controls="moment-picker"><i data-lucide="bookmark" class="w-4 h-4"></i><span>Moment</span></button>
                 </div>
+                    <form id="moment-picker" class="hidden" role="dialog" aria-label="Save this moment">
+                        <div class="bp-title">Moment at <span id="moment-picker-time">0:00</span></div>
+                        <textarea id="moment-note" rows="2" maxlength="140" spellcheck="true" autocapitalize="sentences" placeholder="Add a note for this scene (optional), e.g. &quot;watch his hands here&quot;"></textarea>
+                        <div class="mp-row"><span id="moment-note-left">140 left</span><button type="submit" class="bp-go">Save moment</button></div>
+                    </form>
                     <div id="break-picker" class="hidden" role="dialog" aria-label="How long is the break?">
                         <div class="bp-title">How long is the break?</div>
                         <div class="bp-chips">
@@ -1516,7 +1538,7 @@
                     <button type="button" id="btn-toggle-emoji" class="p-2.5 rounded-2xl bg-cozy-panel hover:bg-cozy-border text-cozy-lavender transition shrink-0 cursor-pointer" title="Insert Emoji">
                         <i data-lucide="smile" class="w-4 h-4"></i>
                     </button>
-                    <input id="chat-input" type="text" maxlength="350" autocomplete="off" placeholder="Write a message..."
+                    <input id="chat-input" type="text" maxlength="350" autocomplete="off" spellcheck="true" autocorrect="on" autocapitalize="sentences" placeholder="Write a message..."
                         class="flex-1 px-3.5 py-2.5 rounded-2xl bg-cozy-bg/90 border border-cozy-border focus:border-cozy-pink focus:outline-none text-xs text-white placeholder-slate-500">
                     <button type="submit" class="p-2.5 rounded-2xl bg-gradient-to-r from-cozy-pink to-cozy-lavender text-slate-950 font-bold hover:opacity-95 transition shrink-0 cursor-pointer" title="Send">
                         <i data-lucide="send" class="w-4 h-4"></i>
@@ -1750,13 +1772,13 @@
             selectMicDevice: document.getElementById('select-mic-device')
         };
 
-        // ==================== CHROME EXTENSION v5.9 (ALL-PLATFORM AUDIO/SUBTITLES DOM + SHADOW-DOM + CADMIUM ENGINE) ====================
+        // ==================== CHROME EXTENSION v6.0 (ALL-PLATFORM AUDIO/SUBTITLES DOM + SHADOW-DOM + CADMIUM ENGINE) ====================
 
         const EXTENSION_MANIFEST_JSON = JSON.stringify({
             "manifest_version": 3,
             "name": "TogOtter Watch Party Bridge",
-            "version": "5.9",
-            "description": "Universal VOD Bridge v5.9 for TogOtter Watch Party (Netflix Cadmium API + Disney+, HBO Max, Prime Video audio/subtitle menus, tab-targeted control).",
+            "version": "6.0",
+            "description": "Universal VOD Bridge v6.0 for TogOtter Watch Party (Netflix Cadmium API + Disney+, HBO Max, Prime Video audio/subtitle menus, tab-targeted control).",
             "permissions": [
                 "storage",
                 "activeTab"
@@ -1802,7 +1824,7 @@
             ]
         }, null, 2) + '\n';
 
-        const EXTENSION_PAGE_BRIDGE_JS = `// TogOtter Watch Party Bridge v5.9 - Universal VOD Engine (MAIN world)
+        const EXTENSION_PAGE_BRIDGE_JS = `// TogOtter Watch Party Bridge v6.0 - Universal VOD Engine (MAIN world)
 // Netflix Cadmium API + Disney+ / Max / Prime Video (DOM + Shadow-DOM audio & subtitle menus)
 (function () {
     'use strict';
@@ -2149,6 +2171,26 @@
             if (uiOffset === null || Math.abs(off - uiOffset) > 2) uiOffset = off;
             uiDuration = uiDur;
         } catch (e) {}
+    }
+
+    function videoFrame(v) {
+        var vw = window.innerWidth, vh = window.innerHeight;
+        if (!vw || !vh) return null;
+        var r = v.getBoundingClientRect();
+        var x = r.left, y = r.top, w = r.width, h = r.height;
+        if (w < 40 || h < 40) return null;
+        // the picture inside the element (object-fit: contain leaves bars inside the <video> box)
+        var fit = '';
+        try { fit = getComputedStyle(v).objectFit; } catch (e) {}
+        if (fit !== 'fill' && fit !== 'cover' && v.videoWidth > 0 && v.videoHeight > 0) {
+            var sc = Math.min(w / v.videoWidth, h / v.videoHeight);
+            var cw = v.videoWidth * sc, ch = v.videoHeight * sc;
+            x += (w - cw) / 2; y += (h - ch) / 2; w = cw; h = ch;
+        }
+        var x0 = Math.max(0, x), y0 = Math.max(0, y), x1 = Math.min(vw, x + w), y1 = Math.min(vh, y + h);
+        if (x1 - x0 < 40 || y1 - y0 < 40) return null;
+        var q = function (n) { return Math.round(n * 1000) / 1000; };
+        return { x0: q(x0 / vw), y0: q(y0 / vh), x1: q(x1 / vw), y1: q(y1 / vh) };
     }
 
     function getEffectiveTimes(v) {
@@ -2577,10 +2619,12 @@
             }
             if (!payload.paused) playBlocked = false;
             payload.playBlocked = playBlocked;
+            // where the picture sits in the tab, so TogOtter can zoom in on it even when the site isn't in full screen
+            try { var fv = getActiveMovieVideo(); var fr = fv && videoFrame(fv); if (fr) payload.frame = fr; } catch (e) {}
             payload.sourceId = SOURCE_ID;
             payload.hostname = HOST;
             payload.title = String(document.title || '').slice(0, 80);
-            payload.bridgeVersion = '5.9';
+            payload.bridgeVersion = '6.0';
             window.postMessage({ type: 'VEEVEE_MAIN_WORLD_TELEMETRY', payload: payload }, '*');
         } catch (e) {}
     }
@@ -2609,14 +2653,14 @@
 })();
 `;
 
-        const EXTENSION_CONTENT_JS = `// TogOtter Watch Party Bridge v5.9 - Isolated Content Script (relay between TogOtter tab and streaming tab)
+        const EXTENSION_CONTENT_JS = `// TogOtter Watch Party Bridge v6.0 - Isolated Content Script (relay between TogOtter tab and streaming tab)
 (function () {
     'use strict';
     if (window.__veeveeContentLoaded) return;
     window.__veeveeContentLoaded = true;
 
     var VERSION = (function () {
-        try { return chrome.runtime.getManifest().version; } catch (e) { return '5.9'; }
+        try { return chrome.runtime.getManifest().version; } catch (e) { return '6.0'; }
     })();
 
     function isVeeVeePage() {
@@ -2929,7 +2973,7 @@
 })();
 `;
 
-        const EXTENSION_EARLY_JS = `// TogOtter Watch Party Bridge v5.9 - Early guard (starts with the page, before the movie player)
+        const EXTENSION_EARLY_JS = `// TogOtter Watch Party Bridge v6.0 - Early guard (starts with the page, before the movie player)
 // Movie players (Netflix, Max, ...) often catch every click on the page. This tiny script listens first,
 // so presses on the TogOtter card in the movie (the button and the x) reach the card and not the player.
 (function () {
@@ -2944,7 +2988,7 @@
 })();
 `;
 
-        const EXTENSION_BACKGROUND_JS = `// TogOtter Watch Party Bridge v5.9 - Background (brings you back to the TogOtter tab)
+        const EXTENSION_BACKGROUND_JS = `// TogOtter Watch Party Bridge v6.0 - Background (brings you back to the TogOtter tab)
 var TOGOTTER_HOME = 'https://martkasobie.github.io/TogOtter/';
 
 function focusTogOtter(host) {
@@ -3030,12 +3074,12 @@ if (chrome.action && chrome.action.onClicked) {
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
-                    a.download = 'togotter-bridge-v5.9.zip';
+                    a.download = 'togotter-bridge-v6.0.zip';
                     document.body.appendChild(a);
                     a.click();
                     a.remove();
                     setTimeout(() => URL.revokeObjectURL(url), 1500);
-                    showToast('Downloaded togotter-bridge-v5.9.zip! Unzip it into your extension folder and reload in chrome://extensions', 'success');
+                    showToast('Downloaded togotter-bridge-v6.0.zip! Unzip it into your extension folder and reload in chrome://extensions', 'success');
                     return;
                 }
             } catch (err) {
@@ -3075,13 +3119,13 @@ if (chrome.action && chrome.action.onClicked) {
         window.veeveeDownloadSingle = function(which) {
             if (which === 'manifest') {
                 downloadTextFile('manifest.json', EXTENSION_MANIFEST_JSON);
-                showToast('Downloaded manifest.json (v5.9)!', 'success');
+                showToast('Downloaded manifest.json (v6.0)!', 'success');
             } else if (which === 'content') {
                 downloadTextFile('content.js', EXTENSION_CONTENT_JS);
-                showToast('Downloaded content.js (v5.9)!', 'success');
+                showToast('Downloaded content.js (v6.0)!', 'success');
             } else if (which === 'bridge') {
                 downloadTextFile('page-bridge.js', EXTENSION_PAGE_BRIDGE_JS);
-                showToast('Downloaded page-bridge.js (v5.9)!', 'success');
+                showToast('Downloaded page-bridge.js (v6.0)!', 'success');
             }
         };
 
@@ -3104,7 +3148,7 @@ if (chrome.action && chrome.action.onClicked) {
             }, 300);
         };
 
-        const VEEVEE_EXT_VERSION = '5.9';
+        const VEEVEE_EXT_VERSION = '6.0';
         const VOD_REMOTE_ACTIONS = new Set(['play', 'pause', 'rewind', 'forward', 'seekTo', 'speed', 'setAudioTrack', 'setSubtitleTrack', 'skipIntro', 'scanTracks']);
         const VOD_STREAMING_HOST_RE = /netflix\.|disneyplus\.|(^|\.)max\.com$|hbomax\.|primevideo\.|amazon\./i;
 
@@ -3432,9 +3476,19 @@ if (chrome.action && chrome.action.onClicked) {
                     currentAudioId: t.currentAudioId,
                     currentSubtitleId: t.currentSubtitleId,
                     hostname: t.hostname,
-                    playBlocked: !!t.playBlocked
+                    playBlocked: !!t.playBlocked,
+                    frame: t.frame || null
                 }
             });
+        }
+
+        // where the movie sits inside the shared tab (fractions 0..1), sent by the extension
+        function sanitizeFrame(f) {
+            if (!f || typeof f !== 'object') return null;
+            const n = k => { const v = Number(f[k]); return isFinite(v) ? Math.min(1, Math.max(0, v)) : NaN; };
+            const fr = { x0: n('x0'), y0: n('y0'), x1: n('x1'), y1: n('y1') };
+            if (Object.values(fr).some(isNaN) || fr.x1 - fr.x0 < 0.1 || fr.y1 - fr.y0 < 0.1) return null;
+            return fr;
         }
 
         function applyVodTelemetry(tel, fromLocalExtension) {
@@ -3450,7 +3504,8 @@ if (chrome.action && chrome.action.onClicked) {
                 currentAudioId: tel.currentAudioId || '',
                 currentSubtitleId: tel.currentSubtitleId || '',
                 hostname: tel.hostname || '',
-                playBlocked: !!tel.playBlocked
+                playBlocked: !!tel.playBlocked,
+                frame: sanitizeFrame(tel.frame)
             };
             notifyPlayBlocked(state.remoteVodTelemetry, fromLocalExtension);
 
@@ -6255,7 +6310,8 @@ if (chrome.action && chrome.action.onClicked) {
             if (!raw || typeof raw.t !== 'number' || !isFinite(raw.t) || raw.t < 0) return null;
             const id = typeof raw.id === 'string' && /^[a-z0-9]{1,20}$/.test(raw.id) ? raw.id : null;
             if (!id) return null;
-            return { id, t: raw.t, sender: String(raw.sender || 'Someone').slice(0, 40), color: safeColor(raw.color) };
+            const note = typeof raw.note === 'string' ? raw.note.replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, 140) : '';
+            return { id, t: raw.t, sender: String(raw.sender || 'Someone').slice(0, 40), color: safeColor(raw.color), note };
         }
 
         function addMoment(m, silent) {
@@ -6265,7 +6321,8 @@ if (chrome.action && chrome.action.onClicked) {
             if (silent || !dom.chatMessages) return;
             const row = document.createElement('div');
             row.className = 'bg-cozy-bg/70 border border-cozy-border/60 rounded-xl px-3 py-1.5 text-xs text-slate-300 flex items-center justify-between gap-2';
-            row.innerHTML = `<span><b style="color: ${m.color}">${escapeHtml(m.sender)}</b> saved a moment at ${formatSeconds(m.t)}</span>`;
+            row.innerHTML = `<span><b style="color: ${m.color}">${escapeHtml(m.sender)}</b> saved a moment at ${formatSeconds(m.t)}` +
+                (m.note ? `<span class="moment-note">\u201C${escapeHtml(m.note)}\u201D</span>` : '') + `</span>`;
             const jump = document.createElement('button');
             jump.type = 'button';
             jump.className = 'px-2.5 py-1 rounded-lg bg-cozy-panel hover:bg-cozy-border text-white font-semibold cursor-pointer shrink-0';
@@ -6284,19 +6341,61 @@ if (chrome.action && chrome.action.onClicked) {
             if (sig === state.momentsSig) return;
             state.momentsSig = sig;
             box.innerHTML = dur > 0 ? state.moments.filter(m => m.t <= dur).map(m =>
-                `<span class="moment-mark" style="left: ${(m.t / dur * 100).toFixed(2)}%" title="${escapeHtml(m.sender)} · ${formatSeconds(m.t)}"></span>`).join('') : '';
+                `<span class="moment-mark" style="left: ${(m.t / dur * 100).toFixed(2)}%" title="${escapeHtml(m.sender)} · ${formatSeconds(m.t)}${m.note ? ' · ' + escapeHtml(m.note) : ''}"></span>`).join('') : '';
         }
 
-        bindEvent('tool-moment', 'click', () => {
-            if (!hasMovie()) {
-                showToast('Start a movie first, then save the moment.', 'info');
-                return;
+        // Moment: the time is caught when you click; then you can add a short note for that scene
+        function setMomentPicker(open) {
+            const form = document.getElementById('moment-picker');
+            const btn = document.getElementById('tool-moment');
+            if (!form || !btn) return;
+            form.classList.toggle('hidden', !open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) {
+                if (typeof setBreakPicker === 'function') setBreakPicker(false);
+                state.pendingMomentT = getCurrentPlaybackSeconds();
+                document.getElementById('moment-picker-time').textContent = formatSeconds(state.pendingMomentT);
+                const ta = document.getElementById('moment-note');
+                ta.value = ''; document.getElementById('moment-note-left').textContent = '140 left';
+                ta.focus();
             }
-            const m = { id: Math.random().toString(36).slice(2, 12), t: getCurrentPlaybackSeconds(), sender: state.username, color: safeColor(state.avatarColor) };
+        }
+        function saveMoment(note) {
+            const t = typeof state.pendingMomentT === 'number' ? state.pendingMomentT : getCurrentPlaybackSeconds();
+            const m = sanitizeMoment({ id: Math.random().toString(36).slice(2, 12), t, sender: state.username, color: state.avatarColor, note });
+            setMomentPicker(false);
+            if (!m) return;
             addMoment(m, false);
             broadcastData({ type: 'moment', ...m });
             showToast(`Moment saved at ${formatSeconds(m.t)}`, 'success');
+        }
+        bindEvent('tool-moment', 'click', (e) => {
+            e.stopPropagation();
+            if (!hasMovie()) { showToast('Start a movie first, then save the moment.', 'info'); return; }
+            const form = document.getElementById('moment-picker');
+            setMomentPicker(!!form && form.classList.contains('hidden'));
         });
+        bindEvent('moment-picker', 'submit', (e) => { e.preventDefault(); saveMoment(document.getElementById('moment-note').value); });
+        bindEvent('moment-note', 'input', (e) => { document.getElementById('moment-note-left').textContent = `${140 - e.target.value.length} left`; });
+        bindEvent('moment-note', 'keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveMoment(e.target.value); }
+            if (e.key === 'Escape') setMomentPicker(false);
+        });
+        document.addEventListener('click', (e) => {
+            const form = document.getElementById('moment-picker');
+            if (form && !form.classList.contains('hidden') && !form.contains(e.target)) setMomentPicker(false);
+        });
+        // when the movie reaches a moment with a note, show the note over the movie
+        function checkMomentNotes() {
+            if (!hasMovie() || state.isStagePaused) { state.lastMomentT = null; return; }
+            const now = getCurrentPlaybackSeconds();
+            const prev = state.lastMomentT;
+            state.lastMomentT = now;
+            if (prev === null || prev === undefined || now <= prev || now - prev > 4) return;   // a jump, not normal playing
+            state.moments.forEach(m => {
+                if (m.note && m.t > prev && m.t <= now) showStageBubble({ sender: `${m.sender} \u00B7 ${formatSeconds(m.t)}`, color: m.color, text: m.note });
+            });
+        }
 
         // ==================== BREAK FOR EVERYONE ====================
         function startBreak(minutes) {
@@ -6693,6 +6792,34 @@ if (chrome.action && chrome.action.onClicked) {
             }
         });
 
+        // ==================== SEATS ABOVE THE CHAT (full screen): arrows when there are more than two ====================
+        (function seatArrows() {
+            const row = document.getElementById('seats-row');
+            const grid = document.getElementById('cameras-grid');
+            const prev = document.getElementById('btn-seats-prev');
+            const next = document.getElementById('btn-seats-next');
+            if (!row || !grid || !prev || !next) return;
+            const update = () => {
+                const fs = document.body.classList.contains('immersive-fullscreen') && document.body.classList.contains('drawer-open');
+                const more = fs && grid.scrollWidth > grid.clientWidth + 4;
+                row.classList.toggle('has-more', more);
+                if (!more) return;
+                prev.disabled = grid.scrollLeft <= 2;
+                next.disabled = grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 2;
+            };
+            const step = dir => {
+                const seat = [...grid.children].find(el => el.offsetParent !== null);
+                grid.scrollBy({ left: dir * ((seat ? seat.offsetWidth : 176) + 14), behavior: 'smooth' });
+            };
+            prev.addEventListener('click', () => step(-1));
+            next.addEventListener('click', () => step(1));
+            grid.addEventListener('scroll', update, { passive: true });
+            window.addEventListener('resize', update);
+            new MutationObserver(update).observe(grid, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+            new MutationObserver(() => setTimeout(update, 50)).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+            update();
+        })();
+
         // ==================== FILL THE SCREEN: cut away black bars around the movie ====================
         // A shared tab often has black around the film (the service letterboxes it inside its own page,
         // and the tab is a different shape than the screen). Every 1.5 s we look at a tiny copy of the
@@ -6704,7 +6831,7 @@ if (chrome.action && chrome.action.onClicked) {
             state.cropUnion = null;
             state.cropKey = null;
             const v = dom.mainScreenVideo;
-            ['position', 'left', 'top', 'width', 'height', 'maxWidth', 'maxHeight'].forEach(k => { v.style[k] = ''; });
+            ['position', 'left', 'top', 'width', 'height', 'maxWidth', 'maxHeight', 'clipPath'].forEach(k => { v.style[k] = ''; });
         }
         function contentBox(v) {
             const vw = v.videoWidth, vh = v.videoHeight;
@@ -6740,11 +6867,22 @@ if (chrome.action && chrome.action.onClicked) {
             }
             applySmartCrop();
         }
+        // The extension tells where the movie is in the shared tab: zoom to exactly that part
+        // (also when the site itself isn't in full screen). Black bars inside it are cut by the check above.
+        function cropBox() {
+            const u = state.cropUnion;
+            const t = state.remoteVodTelemetry;
+            const fr = state.stageMode === 'screen' && state.shareSurface !== 'monitor' && t && t.frame && Date.now() - (t.receivedAt || 0) < 8000 ? t.frame : null;
+            if (!fr) return u;
+            if (!u) return fr;
+            const i = { x0: Math.max(u.x0, fr.x0), y0: Math.max(u.y0, fr.y0), x1: Math.min(u.x1, fr.x1), y1: Math.min(u.y1, fr.y1) };
+            return (i.x1 - i.x0) * (i.y1 - i.y0) > 0.4 * (fr.x1 - fr.x0) * (fr.y1 - fr.y0) ? i : fr;
+        }
         function applySmartCrop() {
-            const v = dom.mainScreenVideo, u = state.cropUnion;
+            const v = dom.mainScreenVideo, u = cropBox();
             if (!u || !v.videoWidth) return;
             // barely any black around the movie -> leave it as it is
-            if (u.x0 < 0.02 && u.y0 < 0.02 && u.x1 > 0.98 && u.y1 > 0.98) { ['position', 'left', 'top', 'width', 'height', 'maxWidth', 'maxHeight'].forEach(k => { v.style[k] = ''; }); return; }
+            if (u.x0 < 0.02 && u.y0 < 0.02 && u.x1 > 0.98 && u.y1 > 0.98) { ['position', 'left', 'top', 'width', 'height', 'maxWidth', 'maxHeight', 'clipPath'].forEach(k => { v.style[k] = ''; }); return; }
             const W = dom.stageContainer.clientWidth, H = dom.stageContainer.clientHeight;
             const VW = v.videoWidth, VH = v.videoHeight;
             const cw = (u.x1 - u.x0) * VW, ch = (u.y1 - u.y0) * VH;
@@ -6753,7 +6891,9 @@ if (chrome.action && chrome.action.onClicked) {
                 position: 'absolute', maxWidth: 'none', maxHeight: 'none',
                 width: `${VW * sc}px`, height: `${VH * sc}px`,
                 left: `${(W - cw * sc) / 2 - u.x0 * VW * sc}px`,
-                top: `${(H - ch * sc) / 2 - u.y0 * VH * sc}px`
+                top: `${(H - ch * sc) / 2 - u.y0 * VH * sc}px`,
+                // anything of the tab outside the movie (site menus, lists) stays hidden
+                clipPath: `inset(${u.y0 * VH * sc}px ${(1 - u.x1) * VW * sc}px ${(1 - u.y1) * VH * sc}px ${u.x0 * VW * sc}px)`
             });
         }
         setInterval(updateSmartCrop, 1500);
@@ -6767,6 +6907,7 @@ if (chrome.action && chrome.action.onClicked) {
                 broadcastData({ type: 'playhead', t: getCurrentPlaybackSeconds(), paused: state.isStagePaused, rate: state.stagePlaybackSpeed });
             }
             if (dom.stageContainer) dom.stageContainer.classList.toggle('i-share', !!state.isSharingScreen && state.stageMode === 'screen');
+            checkMomentNotes();
             updateSyncUI();
             renderMomentMarkers();
             renderRemoteMode();

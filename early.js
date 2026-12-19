@@ -1,4 +1,4 @@
-// TogOtter Watch Party Bridge v5.9 - Early guard (starts with the page, before the movie player)
+// TogOtter Watch Party Bridge v6.0 - Early guard (starts with the page, before the movie player)
 // Movie players (Netflix, Max, ...) often catch every click on the page. This tiny script listens first,
 // so presses on the TogOtter card in the movie (the button and the x) reach the card and not the player.
 (function () {
