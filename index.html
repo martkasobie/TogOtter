@@ -736,7 +736,7 @@
                         <button type="button" data-color="#C084FC" class="color-swatch w-8 h-8 rounded-xl bg-[#C084FC] opacity-75 hover:opacity-100 transition cursor-pointer"></button>
                         <button type="button" data-color="#34D399" class="color-swatch w-8 h-8 rounded-xl bg-[#34D399] opacity-75 hover:opacity-100 transition cursor-pointer"></button>
                         <button type="button" data-color="#FBBF24" class="color-swatch w-8 h-8 rounded-xl bg-[#FBBF24] opacity-75 hover:opacity-100 transition cursor-pointer"></button>
-                        <button type="button" data-color="#FDBA74" style="background:#FDBA74" class="color-swatch w-8 h-8 rounded-xl bg-[#FDBA74] opacity-75 hover:opacity-100 transition cursor-pointer"></button>
+                        <button type="button" data-color="#A3E635" style="background:#A3E635" class="color-swatch w-8 h-8 rounded-xl bg-[#A3E635] opacity-75 hover:opacity-100 transition cursor-pointer"></button>
                         <button type="button" data-color="#F87171" class="color-swatch w-8 h-8 rounded-xl bg-[#F87171] opacity-75 hover:opacity-100 transition cursor-pointer"></button>
                     </div>
                 </div>
@@ -6196,8 +6196,8 @@ if (chrome.action && chrome.action.onClicked) {
 
         function safeColor(c) {
             if (typeof c !== 'string' || !/^#[0-9a-fA-F]{3,8}$/.test(c)) return '#F472B6';
-            // the old blue didn't fit the cozy palette: show it as warm peach (also for saved choices and older versions)
-            return c.toUpperCase() === '#60A5FA' ? '#FDBA74' : c;
+            // the old blue didn't fit the cozy palette: show it as soft lime green (also for saved choices and older versions)
+            return c.toUpperCase() === '#60A5FA' ? '#A3E635' : c;
         }
 
         function otterDataUrl(mood) {
