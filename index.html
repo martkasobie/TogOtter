@@ -305,12 +305,19 @@
             .lb-cta { height: 46px; }
             .lb-stub-info b { font-size: 26px; }
         }
+        /* computers: the screen sits up top (level with the ticket), both rows of seats at the bottom */
+        @media (min-width: 901px) {
+            .lb-grid { align-items: stretch; }
+            .lb-cinema { justify-content: space-between; }
+            .lb-seats-wrap { display: flex; flex-direction: column; align-items: center; }
+        }
         @media (max-height: 820px) and (min-width: 901px) {
-            .lb-row2 { display: none; }
-            .lb-screen { padding: 14px 20px 10px; }
-            .lb-art { max-width: 320px; }
-            .lb-word { font-size: 44px; }
-            .lb-pill { margin: 14px 0 8px; }
+            .lb-screen { padding: 12px 20px 8px; gap: 2px; }
+            .lb-art { max-width: 270px; }
+            .lb-word { font-size: 38px; }
+            .lb-pill { margin: 12px 0 8px; min-height: 26px; font-size: 12px; }
+            .lb-seats .seat-wrap { zoom: .64; }
+            .lb-row2 { margin-top: 8px; }
         }
         /* smaller screens: ticket on top, the hall under it */
         @media (max-width: 1100px) { .lb-hall { padding: 28px 40px; } .lb-curtain { width: 34px; } .lb-curtain::after { display: none; } }
@@ -896,6 +903,7 @@
                     <div class="lb-art"></div>
                     <div class="lb-word">TogOtter</div>
                 </div>
+                <div class="lb-seats-wrap">
                 <div class="lb-pill"><span class="lb-live"></span><span class="lb-title-create">Your seat is ready · invite friends once you're in</span><span class="lb-title-join">You're invited · your friends are in the room</span></div>
                 <div class="lb-seats">
                     <div class="seat-wrap lb-free"><div class="seat-back"></div><div class="seat-cushion"></div><div class="seat-arm l"></div><div class="seat-arm r"></div><div class="lb-tile lb-tile-free"><span class="lb-title-create">+ Invite a friend</span><span class="lb-title-join">Friend's seat</span></div><div class="seat-plate">A6</div></div>
@@ -905,6 +913,7 @@
                 <div class="lb-seats lb-row2">
                     <div class="seat-wrap lb-free"><div class="seat-back"></div><div class="seat-cushion"></div><div class="seat-arm l"></div><div class="seat-arm r"></div><div class="lb-tile lb-tile-free">+ Invite a friend</div><div class="seat-plate">B6</div></div>
                     <div class="seat-wrap lb-free"><div class="seat-back"></div><div class="seat-cushion"></div><div class="seat-arm l"></div><div class="seat-arm r"></div><div class="lb-tile lb-tile-free">+ Invite a friend</div><div class="seat-plate">B7</div></div>
+                </div>
                 </div>
             </div>
 
