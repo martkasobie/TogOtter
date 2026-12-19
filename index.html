@@ -736,7 +736,7 @@
                         <button type="button" data-color="#C084FC" class="color-swatch w-8 h-8 rounded-xl bg-[#C084FC] opacity-75 hover:opacity-100 transition cursor-pointer"></button>
                         <button type="button" data-color="#34D399" class="color-swatch w-8 h-8 rounded-xl bg-[#34D399] opacity-75 hover:opacity-100 transition cursor-pointer"></button>
                         <button type="button" data-color="#FBBF24" class="color-swatch w-8 h-8 rounded-xl bg-[#FBBF24] opacity-75 hover:opacity-100 transition cursor-pointer"></button>
-                        <button type="button" data-color="#60A5FA" class="color-swatch w-8 h-8 rounded-xl bg-[#60A5FA] opacity-75 hover:opacity-100 transition cursor-pointer"></button>
+                        <button type="button" data-color="#A3E635" style="background:#A3E635" class="color-swatch w-8 h-8 rounded-xl bg-[#A3E635] opacity-75 hover:opacity-100 transition cursor-pointer"></button>
                         <button type="button" data-color="#F87171" class="color-swatch w-8 h-8 rounded-xl bg-[#F87171] opacity-75 hover:opacity-100 transition cursor-pointer"></button>
                     </div>
                 </div>
@@ -4196,7 +4196,7 @@ if (chrome.action && chrome.action.onClicked) {
         }
 
         function addLaserPoint(nx, ny, color) {
-            state.laserPoints.push({ x: nx, y: ny, color: color, time: Date.now() });
+            state.laserPoints.push({ x: nx, y: ny, color: safeColor(color), time: Date.now() });
         }
 
         initLaserPointer();
@@ -5850,7 +5850,7 @@ if (chrome.action && chrome.action.onClicked) {
                     const isNew = !state.participants.has(fromPeerId);
                     state.participants.set(fromPeerId, {
                         username: data.username || 'Guest',
-                        color: data.color || '#C084FC',
+                        color: data.color ? safeColor(data.color) : '#C084FC',
                         isHost: !!data.isHost
                     });
                     updateParticipantsCounter();
@@ -6141,7 +6141,7 @@ if (chrome.action && chrome.action.onClicked) {
             wrapper.innerHTML = `
                 <div class="flex items-center gap-1.5 mb-1 px-1">
                     <span class="w-2 h-2 rounded-full" style="background-color: ${escapeHtml(color || '#F472B6')}"></span>
-                    <span class="font-bold text-xs" style="color: ${escapeHtml(color || '#F472B6')}">${escapeHtml(sender)}</span>
+                    <span class="font-bold text-xs" style="color: ${safeColor(color)}">${escapeHtml(sender)}</span>
                     <span class="text-xs text-slate-400">${escapeHtml(time)}</span>
                 </div>
                 ${sticker
@@ -6195,7 +6195,9 @@ if (chrome.action && chrome.action.onClicked) {
         }
 
         function safeColor(c) {
-            return (typeof c === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(c)) ? c : '#F472B6';
+            if (typeof c !== 'string' || !/^#[0-9a-fA-F]{3,8}$/.test(c)) return '#F472B6';
+            // the old blue didn't fit the cozy palette: show it as soft lime green (also for saved choices and older versions)
+            return c.toUpperCase() === '#60A5FA' ? '#A3E635' : c;
         }
 
         function otterDataUrl(mood) {
@@ -7408,7 +7410,7 @@ if (chrome.action && chrome.action.onClicked) {
             if (dom.inputUsername) {
                 dom.inputUsername.value = savedName || cuteNames[Math.floor(Math.random() * cuteNames.length)];
             }
-            if (savedColor) selectColorSwatch(savedColor);
+            if (savedColor) selectColorSwatch(safeColor(savedColor));
         });
     </script>
     <!-- Sound: what you hear (opens right under the Sound button) -->
