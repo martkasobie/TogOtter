@@ -571,7 +571,7 @@
         #break-picker { padding: 12px; border-radius: 16px; background: #13111C; border: 1px solid #352F4B; }
         #break-picker:not(.hidden) { display: block; }
         #break-picker .bp-title { font-size: 13px; font-weight: 800; color: #F6F1FC; margin-bottom: 8px; }
-        #break-picker .bp-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        #break-picker .bp-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
         #break-picker .bp-chip { height: 34px; border-radius: 10px; background: #252136; color: #F6F1FC; font-size: 12px; font-weight: 700; cursor: pointer; }
         #break-picker .bp-chip:hover, #break-picker .bp-chip:focus-visible { background: #F472B6; color: #13111C; }
         #break-picker .bp-custom { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: #A79FBF; }
@@ -1434,7 +1434,6 @@
                     <div id="break-picker" class="hidden" role="dialog" aria-label="How long is the break?">
                         <div class="bp-title">How long is the break?</div>
                         <div class="bp-chips">
-                            <button type="button" class="bp-chip" data-min="2">2 min</button>
                             <button type="button" class="bp-chip" data-min="5">5 min</button>
                             <button type="button" class="bp-chip" data-min="10">10 min</button>
                             <button type="button" class="bp-chip" data-min="15">15 min</button>
@@ -6325,7 +6324,7 @@ if (chrome.action && chrome.action.onClicked) {
             if (banner) { banner.classList.add('hidden'); banner.classList.remove('flex'); }
         }
 
-        // Break: pick how long (2 / 5 / 10 / 15 minutes or your own number, up to 60)
+        // Break: pick how long (5 / 10 / 15 minutes or your own number, up to 60)
         function setBreakPicker(open) {
             const picker = document.getElementById('break-picker');
             const btn = document.getElementById('tool-break');
