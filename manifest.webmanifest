@@ -16,19 +16,19 @@
   ],
   "icons": [
     {
-      "src": "togotter-icon-192.png",
+      "src": "togotter-icon-v2-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "togotter-icon-512.png",
+      "src": "togotter-icon-v2-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "togotter-icon-maskable-512.png",
+      "src": "togotter-icon-maskable-v2-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
