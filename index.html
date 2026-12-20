@@ -344,16 +344,17 @@
         }
         /* computers: the screen sits up top (level with the ticket), both rows of seats at the bottom */
         @media (min-width: 901px) {
-            .lb-grid { align-items: stretch; }
-            .lb-cinema { justify-content: space-between; }
-            .lb-screen { flex: 1; justify-content: center; max-height: 290px; }   /* grows into free space, but only a little */
+            /* both columns start at the top; room above for the logo stamp; the seats stay right under the screen */
+            .lb-grid { align-items: start; padding-top: 46px; }
+            .lb-cinema { justify-content: flex-start; }
+            .lb-screen { flex: none; justify-content: center; min-height: 200px; }
             .lb-seats-wrap { display: flex; flex-direction: column; align-items: center; }
         }
         @media (max-height: 820px) and (min-width: 901px) {
             .lb-screen { padding: 12px 20px 8px; gap: 2px; }
             .lb-now-big { font-size: 38px; }
             .lb-word { font-size: 40px; }
-            .lb-screen { max-height: 226px; }
+            .lb-screen { min-height: 170px; }
             .lb-pill { margin: 12px 0 8px; min-height: 26px; font-size: 12px; }
             .lb-seats .seat-wrap { zoom: .64; }
             .lb-row2 { margin-top: 8px; }
@@ -368,6 +369,10 @@
             .lb-now { gap: 5px; padding: 2px 0; } .lb-now-big { font-size: 27px; } .lb-now-k { font-size: 10px; } .lb-feat { font-size: 10.5px; padding: 3px 8px; } .lb-feat svg { width: 12px; height: 12px; }
             .lb-grid { gap: 34px; }
             .lb-stamp { width: 110px; right: -4px; top: -30px; }
+            #lobby-ext-sub { display: none; }
+        }
+        @media (pointer: coarse) and (max-width: 900px) {
+            #lobby-extension-banner { display: none !important; }   /* phones and tablets can't use browser extensions */
             .lb-title { padding-right: 64px; }
             .lb-word { font-size: 34px; }
             .lb-pill, .lb-row2 { display: none; }
@@ -376,7 +381,8 @@
         @media (max-width: 900px) and (max-height: 760px) { .lb-seats { display: none; } .lb-grid { gap: 34px; } .lb-art { max-width: 130px; } .lb-word { font-size: 30px; } }
         /* phone turned sideways: ticket and screen side by side */
         @media (max-height: 520px) and (min-width: 600px) {
-            .lb-grid { grid-template-columns: minmax(300px, 380px) 1fr; max-width: 900px; gap: 24px; }
+            .lb-grid { grid-template-columns: minmax(300px, 380px) 1fr; max-width: 900px; gap: 24px; padding-top: 40px; align-items: start; }
+            #lobby-extension-banner { display: none !important; }   /* phone on its side: no room, and phones can't use the extension */
             .lb-cinema { order: 0; }
             .lb-screen { flex-direction: column; }
             .lb-art { max-width: 260px; }
@@ -7498,7 +7504,7 @@ if (chrome.action && chrome.action.onClicked) {
             const extra = inst && !inst.classList.contains('hidden') ? inst.offsetHeight + 22 : 0;
             const availH = window.innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - extra;
             const availW = window.innerWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-            const k = Math.max(0.6, Math.min(1, availH / grid.offsetHeight, availW / grid.scrollWidth));
+            const k = Math.max(window.innerHeight < 520 ? 0.5 : 0.6, Math.min(1, availH / grid.offsetHeight, availW / grid.scrollWidth));
             if (k < 0.995) grid.style.zoom = String(Math.floor(k * 100) / 100);
         }
         window.addEventListener('resize', fitLobby);
