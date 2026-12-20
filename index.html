@@ -340,16 +340,17 @@
         @media (min-width: 901px) {
             /* both columns start at the top; room above for the logo stamp; the seats stay right under the screen */
             /* the cinema column is as tall as the ticket: the screen grows, the seats stay right under it */
+            /* a wide cinema screen (it doesn't stretch); the seats grow to fill the rest of the ticket's height */
             .lb-grid { align-items: stretch; padding-top: 46px; }
-            .lb-cinema { justify-content: flex-start; }
-            .lb-screen { flex: 1 1 auto; justify-content: center; min-height: 200px; }
+            .lb-cinema { justify-content: center; }   /* anything left over is split above and below the hall */
+            .lb-screen { flex: none; justify-content: center; aspect-ratio: 2.35 / 1; min-height: 0; max-width: 500px; }
             .lb-seats-wrap { display: flex; flex-direction: column; align-items: center; }
         }
         @media (max-height: 820px) and (min-width: 901px) {
             .lb-screen { padding: 12px 20px 8px; gap: 2px; }
             .lb-now-big { font-size: 38px; }
             .lb-word { font-size: 40px; }
-            .lb-screen { min-height: 170px; }
+            .lb-screen { max-width: 460px; }
             .lb-pill { margin: 12px 0 8px; min-height: 26px; font-size: 12px; }
             .lb-seats .seat-wrap { zoom: .64; }
             .lb-row2 { margin-top: 8px; }
@@ -7492,12 +7493,44 @@ if (chrome.action && chrome.action.onClicked) {
         selectColorSwatch = function (colorHex) { _selectColorSwatch(colorHex); paintLobbySeat(); };
         bindEvent(dom.inputUsername, 'input', paintLobbySeat);
         // If the welcome screen is still taller (or wider) than the window, shrink it just enough to fit
+        // Computers: the seats get as big as the free space next to the ticket allows,
+        // so the last row ends level with the bottom of the ticket
+        function sizeLobbySeats() {
+            const seats = [...document.querySelectorAll('.lb-seats .seat-wrap')];
+            seats.forEach(el => { el.style.zoom = ''; });
+            const scr0 = document.querySelector('.lb-screen');
+            if (scr0) { scr0.style.height = ''; scr0.style.aspectRatio = ''; }
+            if (window.innerWidth <= 900 || window.innerHeight < 520) return;
+            const ticket = document.querySelector('.lb-ticket');
+            const cinema = document.querySelector('.lb-cinema');
+            const screen = document.querySelector('.lb-screen');
+            const wrap = document.querySelector('.lb-seats-wrap');
+            const rows = [...document.querySelectorAll('.lb-seats')].filter(r => r.offsetParent);
+            if (!ticket || !cinema || !screen || !wrap || !rows.length) return;
+            const pill = document.querySelector('.lb-pill');
+            const pillH = pill && pill.offsetParent ? pill.offsetHeight + parseFloat(getComputedStyle(pill).marginTop) + parseFloat(getComputedStyle(pill).marginBottom) : 0;
+            const rowGap = rows.length > 1 ? parseFloat(getComputedStyle(rows[1]).marginTop) || 0 : 0;
+            const free = ticket.offsetHeight - screen.offsetHeight - pillH - rowGap * (rows.length - 1) - 4;
+            const seatH = 196, seatW = 176, gap = 14;                      // a seat at full size
+            const byHeight = free / (seatH * rows.length);
+            const byWidth = (cinema.clientWidth - 8) / (seatW * 3 + gap * 2 / 1);
+            const z = Math.floor(Math.max(0.5, Math.min(1, byHeight, byWidth)) * 100) / 100;
+            seats.forEach(el => { el.style.zoom = String(z); });
+            // seats can't get any bigger (column width): give the rest to the screen, but never taller than 16:9
+            const left = free - z * seatH * rows.length;
+            if (left > 6) {
+                const maxH = screen.offsetWidth / (16 / 9);
+                const h = Math.min(maxH, screen.offsetHeight + left);
+                if (h > screen.offsetHeight + 2) { screen.style.aspectRatio = 'auto'; screen.style.height = `${Math.round(h)}px`; }
+            }
+        }
         function fitLobby() {
             const modal = dom.lobbyModal;
             const grid = document.querySelector('.lb-grid');
             const hall = document.querySelector('.lb-hall');
             if (!modal || !grid || !hall || modal.classList.contains('hidden')) return;
             grid.style.zoom = '';
+            sizeLobbySeats();
             const cs = getComputedStyle(hall);
             const inst = document.getElementById('lobby-install-app');
             const extra = inst && !inst.classList.contains('hidden') ? inst.offsetHeight + 22 : 0;
