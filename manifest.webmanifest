@@ -10,22 +10,25 @@
   "orientation": "any",
   "background_color": "#13111C",
   "theme_color": "#13111C",
-  "categories": ["entertainment", "social"],
+  "categories": [
+    "entertainment",
+    "social"
+  ],
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "togotter-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "togotter-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-maskable-512.png",
+      "src": "togotter-icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
