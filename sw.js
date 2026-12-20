@@ -1,17 +1,17 @@
 // TogOtter service worker - makes the site installable (PWA) and opens it even on a bad connection.
 // When you change index.html you do NOT need to touch this file: the page is always loaded fresh
 // from the network first. Only bump CACHE_VERSION if you change the icons or the manifest.
-const CACHE_VERSION = 'togotter-v4';
+const CACHE_VERSION = 'togotter-v5';
 
 // The app shell: everything TogOtter needs from your own GitHub Pages site
 const APP_SHELL = [
     './',
     './index.html',
     './manifest.webmanifest',
-    './togotter-icon-192.png',
-    './togotter-icon-512.png',
-    './togotter-icon-maskable-512.png',
-    './togotter-apple-touch-icon.png'
+    './togotter-icon-v2-192.png',
+    './togotter-icon-v2-512.png',
+    './togotter-icon-maskable-v2-512.png',
+    './togotter-apple-touch-icon-v2.png'
 ];
 
 // Libraries TogOtter loads from CDNs (styles, icons, P2P, ZIP) - cached so the app still opens offline
