@@ -1,11 +1,11 @@
-// TogOtter Watch Party Bridge v6.0 - Isolated Content Script (relay between TogOtter tab and streaming tab)
+// TogOtter Watch Party Bridge v6.1 - Isolated Content Script (relay between TogOtter tab and streaming tab)
 (function () {
     'use strict';
     if (window.__veeveeContentLoaded) return;
     window.__veeveeContentLoaded = true;
 
     var VERSION = (function () {
-        try { return chrome.runtime.getManifest().version; } catch (e) { return '6.0'; }
+        try { return chrome.runtime.getManifest().version; } catch (e) { return '6.1'; }
     })();
 
     function isVeeVeePage() {
