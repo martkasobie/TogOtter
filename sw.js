@@ -1,7 +1,7 @@
 // TogOtter service worker - makes the site installable (PWA) and opens it even on a bad connection.
 // When you change index.html you do NOT need to touch this file: the page is always loaded fresh
 // from the network first. Only bump CACHE_VERSION if you change the icons or the manifest.
-const CACHE_VERSION = 'togotter-v5';
+const CACHE_VERSION = 'togotter-v6';
 
 // The app shell: everything TogOtter needs from your own GitHub Pages site
 const APP_SHELL = [
@@ -53,17 +53,20 @@ self.addEventListener('fetch', (event) => {
 
     // 1) Opening the page (also invite links like ?room=togotter-abc123): network first, cached copy if offline
     if (request.mode === 'navigate' && sameOrigin) {
-        event.respondWith(
-            fetch(request)
-                .then((response) => {
-                    if (response && response.ok) {
-                        const copy = response.clone();
-                        caches.open(CACHE_VERSION).then((cache) => cache.put('./index.html', copy));
-                    }
-                    return response;
-                })
-                .catch(() => caches.match('./index.html').then((cached) => cached || caches.match('./')))
-        );
+        // Network first, but never keep the app waiting on a slow or sleepy phone connection:
+        // after 3 s the saved copy opens, and the fresh page is still saved for next time.
+        event.respondWith((async () => {
+            const cache = await caches.open(CACHE_VERSION);
+            const network = fetch(request).then((response) => {
+                if (response && response.ok) cache.put('./index.html', response.clone());
+                return response;
+            });
+            event.waitUntil(network.catch(() => null));
+            const saved = await (cache.match('./index.html').then((r) => r || cache.match('./')));
+            if (!saved) return network.catch(() => Response.error());
+            const timeout = new Promise((resolve) => setTimeout(() => resolve(saved), 3000));
+            try { return await Promise.race([network, timeout]); } catch (e) { return saved; }
+        })());
         return;
     }
 

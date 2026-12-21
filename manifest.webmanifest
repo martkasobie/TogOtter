@@ -7,9 +7,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#13111C",
-  "theme_color": "#13111C",
+  "background_color": "#170D20",
+  "theme_color": "#170D20",
   "categories": [
     "entertainment",
     "social"

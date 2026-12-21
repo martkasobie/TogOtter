@@ -7,8 +7,10 @@
     <meta name="description" content="TogOtter - watch movies together with friends: video chat, synced playback and room chat. No sign-up.">
 
     <!-- PWA: install TogOtter like an app (phones, tablets, computers) -->
-    <link rel="manifest" href="manifest.webmanifest?v=5">
-    <meta name="theme-color" content="#13111C">
+    <link rel="manifest" href="manifest.webmanifest?v=6">
+    <meta name="theme-color" content="#170D20">
+    <!-- dark from the very first moment, even before the styles arrive (no white flash on phones) -->
+    <style>html, body { background: #170D20; color-scheme: dark; }</style>
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4329,11 +4331,18 @@ if (chrome.action && chrome.action.onClicked) {
             await new Promise(r => setTimeout(r, 80));
             // Browser refused real fullscreen (iframe / iOS) -> CSS-only immersive mode, label stays correct
             if (!isNativeFullscreen()) state.pseudoFullscreen = true;
+            // phones: show the movie sideways while in full screen (only works in real full screen; ignored elsewhere)
+            if (isNativeFullscreen() && window.matchMedia('(pointer: coarse)').matches && screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock('landscape').then(() => { state.lockedLandscape = true; }).catch(() => {});
+            }
             syncFullscreenState();
         }
 
         function onNativeFullscreenChange() {
-            if (!isNativeFullscreen()) state.pseudoFullscreen = false; // Esc always fully exits
+            if (!isNativeFullscreen()) {
+                state.pseudoFullscreen = false; // Esc always fully exits
+                if (state.lockedLandscape) { state.lockedLandscape = false; try { screen.orientation.unlock(); } catch (e) {} }
+            }
             syncFullscreenState();
         }
         document.addEventListener('fullscreenchange', onNativeFullscreenChange);
